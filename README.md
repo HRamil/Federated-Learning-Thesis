@@ -27,7 +27,7 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 
 ## Datasets
 
-The raw datasets are several GB in size and are therefore not stored in this repository. The copies used in the experiments are available in Google Drive:
+The raw datasets are several GB in size and are therefore not stored in this repository. The copies used in the experiments are available in Google Drive (all datasets: https://drive.google.com/drive/folders/1OHeAtFlxZapCE2s-jG57nPvO0iqGxTOB):
 
 | Dataset | Google Drive folder |
 |---|---|
