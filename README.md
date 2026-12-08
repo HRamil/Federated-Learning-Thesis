@@ -15,6 +15,17 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 | `results/window.csv` | Window-size study, W ∈ {5, 10, 20, 30, 50} (5 seeds) |
 | `results/drift.csv` | Concept-drift scenario (5 seeds) |
 | `results/OZET_RAPOR.txt` | Summary report printed by the last cell (configuration, selected hyperparameters, statistics) |
+| `code/Ramil_FL_v5.ipynb` | v5 revision run (Colab notebook with outputs); v4 files are unchanged |
+| `code/Ramil_FL_v5.py` | The same v5 code as a single Python script |
+| `results/v5/OZET_RAPOR_v5.txt` | v5 summary report (both feature sets, statistics, ablation, window, drift) |
+
+## v5 revision (changes relative to v4)
+
+- **Common random numbers:** packet loss and client dropout are drawn from a fixed per-client generator, and latency and mini-batch sampling use separate generators. All methods and both topologies therefore see identical conditions for a given seed. Under identical conditions, edge-to-cloud and hierarchical FedAvg give identical accuracy, because a weighted average of weighted averages equals the flat weighted average; the two topologies differ only in communication volume and latency.
+- **Learning rate selected on the validation set for every method**, including local-only and all centralized baselines. The grid now includes 0.1, and selection averages two seeds.
+- **Leakage study:** every experiment runs with two feature sets: `base` (the v4 columns) and `strict`. `strict` additionally drops suspicious identifier and protocol-state columns: in Edge-IIoTset `udp.stream`, `tcp.ack_raw`, `tcp.ack`, checksums, `tcp.options`, `tcp.dstport`, `tcp.srcport` and payload/URI text fields; in TON_IoT `src_port`, `dns_query` and `http_uri`; in every dataset, high-cardinality free-text columns. Single-feature AUC is reported for every selected feature.
+- **Centralized baselines:** in `Central_seq` (the v4 method) clients are processed in a fixed order, so every mini-batch comes from a single dataset. `Central_mixed` uses the same stream and step budget but shuffles each round's records across all datasets. `Central_offline` trains on the full training set with shuffled mini-batches.
+- **Feature alignment report:** the summary reports the same-name columns shared by the datasets and how many input positions carry the same feature in all four domains. This motivates the per-domain input adapters in HFL-DA.
 
 ## What the code does
 
