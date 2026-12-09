@@ -17,8 +17,6 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 | `results/OZET_RAPOR.txt` | Summary report printed by the last cell (configuration, selected hyperparameters, statistics) |
 | `code/Ramil_FL_v5.ipynb` | v5 revision run (Colab notebook with outputs); v4 files are unchanged |
 | `code/Ramil_FL_v5.py` | The same v5 code as a single Python script |
-| `results/v5/OZET_RAPOR_v5.txt` | v5 summary report (both feature sets, statistics, ablation, window, drift) |
-| `results/v5/KARSILASTIRMA_RAPORU.md` | v4 vs v5 comparison report (Turkish): main results, statistics, shared features, leakage, open issues |
 | `code/Ramil_FL_v6.py` | v6: v5 plus a common test set for the base/strict comparison and a dataset-order / fog-assignment experiment |
 | `code/Ramil_FL_v5_final.ipynb` | Final v5 run (Colab notebook with outputs; same code as `code/Ramil_FL_v6.py`): common test set, shuffled centralized baselines, dataset-order / fog-assignment experiment |
 | `results/v5/OZET_RAPOR_v5_final.txt` | Raw summary report of the final v5 run |
