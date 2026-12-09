@@ -1,5 +1,7 @@
 # v4 → v5 Karşılaştırma Raporu
 
+> **Güncel sonuçlar:** ortak test kümesi, shuffle'lı merkezi modeller ve sıra/fog deneyini içeren son çalıştırmanın tabloları `results/v5/FL_v5_Sonuc_Tablolari.docx` dosyasındadır. Bu rapor ilk v5 çalıştırmasına aittir.
+
 **Hazırlayan:** Ramil Hasanov · 10 Aralık 2026
 **Kaynak:** v4 için `results/OZET_RAPOR.txt` (makaledeki sonuçlar), v5 için `results/v5/OZET_RAPOR_v5.txt`. Bütün sayılar 10 seed ortalamasıdır.
 
