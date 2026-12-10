@@ -1,12 +1,37 @@
 # =============================================================================
+# Ramil Hasanov | 2026 — v5 (SON SÜRÜM)
+# -----------------------------------------------------------------------------
+# Bu dosya önceki v5 / v5_final / v6 kodlarının yerini alır ve hepsini içerir:
+#   [R1]–[R5]  ortak rastgele sayılar, her yönteme ayrı öğrenme oranı, leakage
+#              (base/strict), shuffle'lı merkezi model, ortak nitelik raporu
+#   [R6]       base ve strict aynı test satırlarıyla ölçülür (ortak test kümesi)
+#   [R7]       veri seti sırası / fog ataması deneyi (TON en sonda vb.)
+#   [R8] YENİ  NİTELİK SIRASI SHUFFLE DENEYİ (Dr. Şimşek, 4 ve 10 Aralık):
+#              Önceki kodda seçilen 20 nitelik giriş vektörüne CSV'deki sütun
+#              sırasıyla diziliyordu (sel = np.sort(...)). Bu deneyde her veri
+#              setinin 20 niteliği farklı sıralarla dizilir ve sonuçlar ayrı
+#              ayrı raporlanır:
+#                column   : CSV sütun sırası (önceki bütün sonuçlar)
+#                fscore   : ANOVA F-skoruna göre büyükten küçüğe
+#                random1–5: her veri seti için ayrı, rastgele permütasyon
+#              Beklenti: adapter'lı modeller (HFL-DA, adapter'lı merkezi) her
+#              veri setine kendi giriş katmanını verdiği için sıradan
+#              etkilenmemeli; ortak giriş katmanlı modeller (FedAvg vb.)
+#              etkilenebilir.
+#   Ablation / pencere / drift de yeniden koşulur (RUN_EXTRA = True).
+#   Sonuçlar Drive'da fl_v5_final_results/ klasörüne yazılır; rapor:
+#   OZET_RAPOR_v5_final.txt. Öğrenme oranları fl_v5_results/ klasöründeki
+#   doğrulama seçiminden okunur (klasör yoksa yeniden seçilir).
+# =============================================================================
+# (Aşağıdaki açıklamalar v5'ten aynen korunmuştur.)
 # Ramil Hasanov | 2026 — v5 (2. danışman Dr. Mehmet Ulvi ŞİMŞEK revizyonları)
 # Cross-Domain Hierarchical FL for Communication-Efficient IoT Streaming
 # -----------------------------------------------------------------------------
 # v4 (Ramil_FL_v4.py) DEĞİŞTİRİLMEDİ. Bu dosya onun yanında ayrı bir deneydir.
 #
 # COLAB'DA ÇALIŞTIRMA:  Hücre 1 → 2 → ... → 11 (ya da hepsi tek hücrede).
-#   Sonuçlar Drive'da  fl_v5_results/  klasörüne yazılır. EN SONDA yazdırılan
-#   "ÖZET RAPOR — v5" metnini kopyalayıp gönderin (dosya: OZET_RAPOR_v5.txt).
+#   Sonuçlar Drive'da  fl_v5_final_results/  klasörüne yazılır. EN SONDA yazdırılan
+#   "ÖZET RAPOR — v5 (son)" metnini kopyalayıp gönderin (dosya: OZET_RAPOR_v5_final.txt).
 #   Colab bağlantısı koparsa aynı kodu yeniden çalıştırın: biten seed'ler
 #   CSV'den okunur, kaldığı yerden devam eder (RESUME = True).
 #
@@ -133,7 +158,8 @@ for _n in list(PATHS):
     PATHS[_n] = _find(_n, PATHS[_n], _n == 'N_BaIoT')
 print('  Kullanılan veri yolları:', json.dumps(PATHS, ensure_ascii=False, indent=1))
 
-RESULTS_DIR = os.environ.get('FL_RESULTS', f'{BASE}/fl_v5_results')
+RESULTS_DIR = os.environ.get('FL_RESULTS', f'{BASE}/fl_v5_final_results')
+V5_DIR = os.environ.get('FL_V5_RESULTS', f'{BASE}/fl_v5_results')   # lr seçimi buradan okunur
 os.makedirs(RESULTS_DIR, exist_ok=True)
 RESUME = True          # biten seed'leri CSV'den oku
 
@@ -164,11 +190,25 @@ CFG = dict(
     OFFLINE_BATCH  = 64,
     TEXT_MAX_UNIQUE = 50,                                  # [R3] serbest metin eşiği
     FEATURE_MODES  = ['base', 'strict'],                   # [R3]
-    EXTRA_MODE     = 'strict',   # ablation / pencere / drift bu modda koşar
+    EXTRA_MODE     = 'strict',   # sıra deneyi bu modda koşar
+    RUN_EXTRA      = True,       # ablation/pencere/drift
+    ORDER_SEEDS    = list(range(42, 52)),
 )
+DOMAIN_NAMES = ['TON_IoT', 'N_BaIoT', 'CIC_IoT', 'EdgeIIoT']
+ORDERS = {   # [R7] ad : (veri seti sırası, fog atama türü)
+    'v4_order'   : (['TON_IoT', 'N_BaIoT', 'CIC_IoT', 'EdgeIIoT'], 'contiguous'),
+    'ton_last'   : (['EdgeIIoT', 'CIC_IoT', 'N_BaIoT', 'TON_IoT'], 'contiguous'),
+    'other_pairs': (['CIC_IoT', 'TON_IoT', 'EdgeIIoT', 'N_BaIoT'], 'contiguous'),
+    'interleaved': (['TON_IoT', 'N_BaIoT', 'CIC_IoT', 'EdgeIIoT'], 'interleaved'),
+}
+ORDER_SCEN = [('FedAvg', 'hier'), ('FedBN', 'hier'), ('HFL-DA', 'flat'), ('HFL-DA', 'hier')]
+ORDER_CENTRAL = ['Central_seq_shared', 'Central_seq_adapters', 'Central_mixed_shared', 'Central_mixed_adapters']
+FEATURE_ORDERS = ['column', 'fscore', 'random1', 'random2', 'random3', 'random4', 'random5']   # [R8]
+FEAT_SCEN = [('FedAvg', 'hier'), ('FedProx', 'hier'), ('FedBN', 'hier'), ('HFL-DA', 'hier')]
+FEAT_CENTRAL = ['Central_seq_shared', 'Central_mixed_shared', 'Central_mixed_adapters']
 QUICK = os.environ.get('FL_QUICK', '0') == '1'
 if QUICK:
-    CFG.update(ROUNDS=6, MAIN_SEEDS=[42, 43], ABL_SEEDS=[42], TUNE_SEEDS=[42],
+    CFG.update(ROUNDS=6, MAIN_SEEDS=[42, 43], ABL_SEEDS=[42], TUNE_SEEDS=[42], ORDER_SEEDS=[42, 43],
                LR_GRID=[0.01, 0.05], MU_GRID=[0.01], MAX_SAMPLES=3000, OFFLINE_EPOCHS=2)
 
 NET = dict(
@@ -267,7 +307,9 @@ def norm_col(c):
     return re.sub(r'[^a-z0-9]+', '_', str(c).lower()).strip('_')
 
 RAW_CACHE = {}
-def process(name, mode):
+def process(name, mode, test_keep=None, only_dup=False):
+    """[R6] only_dup=True: sadece 'test satırı train'in kopyası mı' maskesini döndürür.
+    test_keep verilirse test satırları bu ortak maskeye göre seçilir."""
     if name not in RAW_CACHE:
         RAW_CACHE[name] = load_raw(name)
     df, target, typecol = RAW_CACHE[name]
@@ -307,7 +349,9 @@ def process(name, mode):
 
     tr_rows = set(map(lambda r: r.tobytes(), Atr))
     dup_te = np.array([r.tobytes() in tr_rows for r in Ate])
-    keep = ~dup_te
+    if only_dup:
+        return dup_te
+    keep = ~dup_te if test_keep is None else test_keep
     Ate, yte, tte = Ate[keep], y[te][keep], types[te][keep]
 
     sc0 = StandardScaler().fit(Atr)
@@ -319,6 +363,7 @@ def process(name, mode):
     f32 = lambda A: np.clip(sc.transform(A[:, sel]), -10, 10).astype(np.float32)
     pad = lambda A: np.hstack([A, np.zeros((len(A), CFG['N_FEATURES'] - A.shape[1]), np.float32)]) if A.shape[1] < CFG['N_FEATURES'] else A
     feats = [list(X.columns)[i] for i in sel]
+    fscore_order = np.argsort(-F[sel], kind='stable')      # [R8] F-skoruna göre sıra
 
     # [R3] tek-özellik AUC taraması (sadece train)
     auc = {}
@@ -329,6 +374,7 @@ def process(name, mode):
         else:
             auc[fname] = 0.5
     rep = dict(test_rows=int(len(te)), duplicates_of_train=int(dup_te.sum()),
+               removed_common=int((~keep).sum()), test_rows_used=int(keep.sum()),
                dropped_columns=drop, dropped_text_columns=text_dropped,
                n_candidate_columns=int(X.shape[1]),
                top_single_feature_auc=dict(sorted(auc.items(), key=lambda kv: -kv[1])[:5]),
@@ -336,17 +382,24 @@ def process(name, mode):
     data = dict(Xtr=pad(f32(Atr)), ytr=y[tr], ttr=types[tr],
                 Xval=pad(f32(Ava)), yval=y[va],
                 Xte=pad(f32(Ate)), yte=yte, tte=tte,
-                features=feats, raw_columns=list(X.columns))
+                features=feats, raw_columns=list(X.columns), fscore_order=fscore_order)
     print(f"  [{mode}] {name:<9} aday sütun {X.shape[1]:>3} | train {len(tr):>6} | val {len(va):>5} | "
-          f"test {len(yte):>5} (tekrar çıkarıldı: {int(dup_te.sum())}) | attack test %{yte.mean()*100:.1f}")
+          f"test {len(yte):>5} (bu modda kopya: {int(dup_te.sum())}, ortak çıkarılan: {int((~keep).sum())}) | attack test %{yte.mean()*100:.1f}")
     return data, rep
 
 BUNDLES = {}   # mode → dict(DATA, LEAK, XTE, YTE, DTE, XVA, YVA, DVA, DOMAINS)
 print('=' * 70); print('  VERİ YÜKLENİYOR (v5: base + strict)'); print('=' * 70)
+# [R6] ortak test maskesi: herhangi bir modda train kopyası olan test satırı herkesten çıkar
+TEST_KEEP = {}
+for n in PATHS:
+    dups = [process(n, m, only_dup=True) for m in CFG['FEATURE_MODES']]
+    TEST_KEEP[n] = ~np.logical_or.reduce(dups)
+    print(f"  [ortak test] {n:<9} " + ' | '.join(f"{m}: kopya {int(d.sum())}" for m, d in zip(CFG['FEATURE_MODES'], dups))
+          + f" → kullanılan test satırı {int(TEST_KEEP[n].sum())}/{len(TEST_KEEP[n])}")
 for mode in CFG['FEATURE_MODES']:
     D_, L_ = {}, {}
     for n in PATHS:
-        D_[n], L_[n] = process(n, mode)
+        D_[n], L_[n] = process(n, mode, test_keep=TEST_KEEP[n])
     doms = list(D_.keys())
     BUNDLES[mode] = dict(
         DATA=D_, LEAK=L_, DOMAINS=doms,
@@ -390,6 +443,31 @@ def activate(mode):
     XTE, YTE, DTE, XVA, YVA, DVA = B['XTE'], B['YTE'], B['DTE'], B['XVA'], B['YVA'], B['DVA']
 activate(CFG['FEATURE_MODES'][0])
 
+def feature_perm(src, d, name):
+    """[R8] Bir veri setinin seçilen nitelikleri için giriş vektörü sırası."""
+    n = len(src['features'])
+    if name == 'column':
+        return np.arange(n)
+    if name == 'fscore':
+        return np.asarray(src['fscore_order'])
+    k = int(name.replace('random', ''))
+    return np.random.RandomState(5000 + 100 * k + DOMAIN_NAMES.index(d)).permutation(n)
+
+def activate_features(mode, name):
+    """[R8] mode'un verisini, nitelik sütunları 'name' sırasına göre dizilmiş olarak etkinleştirir."""
+    global DATA, XTE, XVA
+    activate(mode)
+    B = BUNDLES[mode]; D2 = {}
+    for d in DOMAINS:
+        src = B['DATA'][d]; p = feature_perm(src, d, name)
+        full = np.concatenate([p, np.arange(len(p), CFG['N_FEATURES'])])
+        D2[d] = dict(src)
+        for key in ('Xtr', 'Xval', 'Xte'):
+            D2[d][key] = np.ascontiguousarray(src[key][:, full])
+        D2[d]['features'] = [src['features'][i] for i in p]
+    DATA = D2
+    XTE = np.vstack([DATA[d]['Xte'] for d in DOMAINS]); XVA = np.vstack([DATA[d]['Xval'] for d in DOMAINS])
+
 def eval_set(split):
     return (XTE, YTE, DTE) if split == 'test' else (XVA, YVA, DVA)
 print('✅ Hücre 2')
@@ -398,11 +476,18 @@ print('✅ Hücre 2')
 # ██████████████████████████████████████████████████████████████
 # HÜCRE 3 — CLIENT ATAMASI, AKIŞ PLANI  [R1]
 # ██████████████████████████████████████████████████████████████
-def make_clients(domains, n_edge=CFG['N_EDGE'], drift=False, seed=0):
-    rng = np.random.RandomState(1000 + seed)
+CLIENT_ORDER = list(DOMAIN_NAMES)   # [R7] aktif veri seti sırası
+FOG_MODE = 'contiguous'             # [R7] 'contiguous' | 'interleaved'
+
+def make_clients(domains=None, n_edge=CFG['N_EDGE'], drift=False, seed=0):
+    """[R7] Her veri setinin bölünmesi kendi üretecini kullanır (sıra değişince
+    bir veri setinin client parçaları DEĞİŞMEZ). Her client'ın kalıcı kimliği sid,
+    akış planı (kayıp/dropout) client sırasına değil sid'e bağlıdır."""
+    domains = CLIENT_ORDER if domains is None else domains
     per = n_edge // len(domains)
     clients, drift_types = [], {}
     for d in domains:
+        rng = np.random.RandomState(1000 + seed + 7919 * (DOMAIN_NAMES.index(d) + 1))
         X, y, t = DATA[d]['Xtr'], DATA[d]['ytr'], DATA[d]['ttr']
         order = rng.permutation(len(y))
         parts = np.array_split(order, per)
@@ -412,25 +497,31 @@ def make_clients(domains, n_edge=CFG['N_EDGE'], drift=False, seed=0):
             att = att[att >= 30]
             held = att.index[len(att) // 2] if len(att) else None
             drift_types[d] = held
-        for p in parts:
+        for part, p in enumerate(parts):
             if drift and held is not None:
                 late = p[t[p] == held]; early = p[t[p] != held]
                 half = CFG['ROUNDS'] * CFG['RECORDS_PER_ROUND'] // 2
                 early_part, rest = early[:half], early[half:]
                 p = np.concatenate([early_part, rng.permutation(np.concatenate([late, rest]))])
-            clients.append(dict(domain=d, X=X[p], y=y[p]))
+            clients.append(dict(domain=d, X=X[p], y=y[p], part=part,
+                                sid=100 * (DOMAIN_NAMES.index(d) + 1) + part))
     return clients, drift_types
 
-def fog_groups(n_clients, n_fog=CFG['N_FOG']):
-    return [list(a) for a in np.array_split(np.arange(n_clients), n_fog)]
+def fog_groups(clients, n_fog=CFG['N_FOG']):
+    """contiguous: client listesi sırayla ikiye bölünür (v4/v5 davranışı).
+    interleaved: her veri setinin i'inci parçası fog (i mod n_fog)'a gider."""
+    n = len(clients)
+    if FOG_MODE == 'interleaved':
+        return [[c for c in range(n) if clients[c]['part'] % n_fog == f] for f in range(n_fog)]
+    return [list(a) for a in np.array_split(np.arange(n), n_fog)]
 
-def stream_plan(seed, n_clients, rounds):
+def stream_plan(seed, clients, rounds):
     """[R1] Her client için ayrı, sabit üreteç: paket kaybı maskesi ve dropout
     için uniform sayı. Yönteme, topolojiye ve ağ modeline bağlı DEĞİL."""
-    k = CFG['RECORDS_PER_ROUND']
+    k = CFG['RECORDS_PER_ROUND']; n_clients = len(clients)
     keep = np.zeros((rounds, n_clients, k), bool); u_drop = np.zeros((rounds, n_clients))
     for c in range(n_clients):
-        rs = np.random.RandomState(100_000 + 97 * seed + c)
+        rs = np.random.RandomState(100_000 + 997 * seed + clients[c]['sid'])
         keep[:, c, :] = rs.rand(rounds, k) >= CFG['PACKET_LOSS']
         u_drop[:, c] = rs.rand(rounds)
     return keep, u_drop
@@ -607,10 +698,10 @@ def run_fl(algo, arch, clients, seed, lr, rounds=None, window=None, steps_mode='
     doms = sorted(set(c['domain'] for c in clients))
     glob_model = Net(doms, use_ad)
     n = len(clients)
-    keep_plan, u_drop = stream_plan(seed, n, rounds)
+    keep_plan, u_drop = stream_plan(seed, clients, rounds)
     models = [copy.deepcopy(glob_model) for _ in range(n)]
     opts = [make_opt(m, optname, lr) for m in models]
-    fogs = fog_groups(n)
+    fogs = fog_groups(clients)
     nk = norm_keys(glob_model)
     sd0 = glob_model.state_dict()
     if agg == 'fedavg':
@@ -744,7 +835,7 @@ def run_fl(algo, arch, clients, seed, lr, rounds=None, window=None, steps_mode='
 def run_local_only(clients, seed, lr, split='test'):
     """Her client sadece kendi akışıyla (iletişim yok, dolayısıyla dropout yok)."""
     set_seed(seed)
-    n = len(clients); keep_plan, _ = stream_plan(seed, n, CFG['ROUNDS'])
+    n = len(clients); keep_plan, _ = stream_plan(seed, clients, CFG['ROUNDS'])
     doms = sorted(set(c['domain'] for c in clients))
     models = [Net(doms, False) for _ in clients]
     opts = [make_opt(m, 'sgd', lr) for m in models]
@@ -773,8 +864,8 @@ CENTRAL = {   # name : (mode, use_adapters)
 def run_centralized(name, seed, lr, split='test'):
     mode, use_ad = CENTRAL[name]
     set_seed(seed)
-    clients, _ = make_clients(DOMAINS, seed=seed)
-    n = len(clients); keep_plan, _ = stream_plan(seed, n, CFG['ROUNDS'])
+    clients, _ = make_clients(seed=seed)
+    n = len(clients); keep_plan, _ = stream_plan(seed, clients, CFG['ROUNDS'])
     doms = sorted(DOMAINS)
     model = Net(doms, use_ad); opt = make_opt(model, 'sgd', lr)
     W, k = CFG['WINDOW'], CFG['RECORDS_PER_ROUND']
@@ -829,9 +920,9 @@ def val_score(method, lr):
     sc = []
     for s in CFG['TUNE_SEEDS']:
         if method in ALGOS:
-            cl, _ = make_clients(DOMAINS, seed=s); r = run_fl(method, 'hier', cl, s, lr, split='val')
+            cl, _ = make_clients(seed=s); r = run_fl(method, 'hier', cl, s, lr, split='val')
         elif method == 'Local':
-            cl, _ = make_clients(DOMAINS, seed=s); r = run_local_only(cl, s, lr, split='val')
+            cl, _ = make_clients(seed=s); r = run_local_only(cl, s, lr, split='val')
         else:
             r = run_centralized(method, s, lr, split='val')
         sc.append(r['f1_macro'])
@@ -839,6 +930,9 @@ def val_score(method, lr):
 
 def tune(mode):
     path = f'{RESULTS_DIR}/best_lr_{mode}.json'
+    v5p = f'{V5_DIR}/best_lr_{mode}.json'
+    if RESUME and not os.path.exists(path) and os.path.exists(v5p):
+        path = v5p                     # v5'in doğrulama seçimi (doğrulama kümesi v6'da değişmedi)
     if RESUME and os.path.exists(path):
         with open(path) as f:
             saved = json.load(f)
@@ -846,6 +940,7 @@ def tune(mode):
             CFG['FEDPROX_MU'] = saved['_mu']
             print(f'  [{mode}] lr seçimi dosyadan okundu: {path}')
             return {k: v for k, v in saved.items() if not k.startswith('_')}, saved.get('_lines', [])
+    path = f'{RESULTS_DIR}/best_lr_{mode}.json'
     best, lines = {}, []
     for m in list(ALGOS) + ['Local'] + list(CENTRAL):
         scores = {lr: val_score(m, lr) for lr in CFG['LR_GRID']}
@@ -884,7 +979,7 @@ for mode in CFG['FEATURE_MODES']:
     for s in CFG['MAIN_SEEDS']:
         if s in done:
             continue
-        cl, _ = make_clients(DOMAINS, seed=s)
+        cl, _ = make_clients(seed=s)
         for a, arch in SCEN:
             r = run_fl(a, arch, cl, s, BEST_LR[a])
             rows.append(dict(scenario=f'{a}_{arch}', seed=s, **{k: v for k, v in r.items() if k != 'type_curve'}))
@@ -964,7 +1059,7 @@ def resumable(name, seeds, fn):
 
 def abl_seed(s):
     out = []
-    cl, _ = make_clients(DOMAINS, seed=s)
+    cl, _ = make_clients(seed=s)
     for name, kw in [('Full (HFL-DA, hier)', dict(algo='HFL-DA', arch='hier')),
                      ('No class weighting', dict(algo='HFL-DA', arch='hier', cw_on=False)),
                      ('No hierarchy (flat)', dict(algo='HFL-DA', arch='flat')),
@@ -989,7 +1084,7 @@ def abl_seed(s):
 
 def win_seed(s):
     out = []
-    cl, _ = make_clients(DOMAINS, seed=s)
+    cl, _ = make_clients(seed=s)
     for Wv in [5, 10, 20, 30, 50]:
         for mode_ in ['per_window', 'fixed_steps']:
             r = run_fl('HFL-DA', 'hier', cl, s, BEST_LR['HFL-DA'], window=Wv, steps_mode=mode_)
@@ -998,7 +1093,7 @@ def win_seed(s):
 
 def drift_seed(s):
     out = []
-    cl, held = make_clients(DOMAINS, drift=True, seed=s)
+    cl, held = make_clients(drift=True, seed=s)
     for a in ['FedAvg', 'Streaming', 'HFL-DA']:
         r = run_fl(a, 'hier', cl, s, BEST_LR[a], track_type=held)
         tc = np.array(r['type_curve']); half = CFG['ROUNDS'] // 2
@@ -1006,22 +1101,74 @@ def drift_seed(s):
                         recall_after=np.nanmean(tc[half:]), recall_final=tc[-1], acc=r['acc'], f1_macro=r['f1_macro']))
     return out
 
-print('=' * 70); print(f'  ABLATION / PENCERE / DRIFT  (mod: {MODE})'); print('=' * 70)
-ABL = resumable('ablation', CFG['ABL_SEEDS'], abl_seed)
-WIN = resumable('window', CFG['ABL_SEEDS'], win_seed)
-DRIFT = resumable('drift', CFG['ABL_SEEDS'], drift_seed)
+if CFG['RUN_EXTRA']:
+    print('=' * 70); print(f'  ABLATION / PENCERE / DRIFT  (mod: {MODE})'); print('=' * 70)
+    ABL = resumable('ablation', CFG['ABL_SEEDS'], abl_seed)
+    WIN = resumable('window', CFG['ABL_SEEDS'], win_seed)
+    DRIFT = resumable('drift', CFG['ABL_SEEDS'], drift_seed)
+
+# ── [R7] VERİ SETİ SIRASI / FOG ATAMASI DENEYİ ──
+def set_order(name):
+    global CLIENT_ORDER, FOG_MODE
+    CLIENT_ORDER, FOG_MODE = list(ORDERS[name][0]), ORDERS[name][1]
+
+def order_seed_fn(oname):
+    def fn(s):
+        set_order(oname); out = []
+        cl, _ = make_clients(seed=s)
+        fogs = fog_groups(cl)
+        fog_desc = ' / '.join('+'.join(f"{cl[c]['domain']}#{cl[c]['part']}" for c in g) for g in fogs)
+        for a, arch in ORDER_SCEN:
+            r = run_fl(a, arch, cl, s, BEST_LR[a])
+            out.append(dict(order=oname, scenario=f'{a}_{arch}', seed=s, fogs=fog_desc,
+                            **{k: v for k, v in r.items() if k != 'type_curve'}))
+        for cname in ORDER_CENTRAL:
+            out.append(dict(order=oname, scenario=cname, seed=s, fogs=fog_desc,
+                            **run_centralized(cname, s, BEST_LR[cname])))
+        return out
+    return fn
+
+print('=' * 70); print(f'  SIRA / FOG ATAMASI DENEYİ (mod: {MODE})'); print('=' * 70)
+ORD = []
+for oname in ORDERS:
+    ORD.append(resumable(f'order_{oname}', CFG['ORDER_SEEDS'], order_seed_fn(oname)))
+ORD = pd.concat(ORD, ignore_index=True)
+set_order('v4_order')
+
+# ── [R8] NİTELİK SIRASI SHUFFLE DENEYİ ──
+def feat_seed_fn(fname):
+    def fn(s):
+        activate_features(CFG['EXTRA_MODE'], fname); out = []
+        cl, _ = make_clients(seed=s)
+        for a, arch in FEAT_SCEN:
+            r = run_fl(a, arch, cl, s, BEST_LR[a])
+            out.append(dict(forder=fname, scenario=f'{a}_{arch}', seed=s, **{k: v for k, v in r.items() if k != 'type_curve'}))
+        out.append(dict(forder=fname, scenario='LocalOnly', seed=s, **run_local_only(cl, s, BEST_LR['Local'])))
+        for cname in FEAT_CENTRAL:
+            out.append(dict(forder=fname, scenario=cname, seed=s, **run_centralized(cname, s, BEST_LR[cname])))
+        return out
+    return fn
+
+print('=' * 70); print(f'  NİTELİK SIRASI SHUFFLE DENEYİ (mod: {MODE})'); print('=' * 70)
+FEAT = []; FEAT_LISTS = {}
+for fname in FEATURE_ORDERS:
+    activate_features(CFG['EXTRA_MODE'], fname)
+    FEAT_LISTS[fname] = {d: list(DATA[d]['features']) for d in DOMAINS}
+    FEAT.append(resumable(f'feat_{fname}', CFG['ORDER_SEEDS'], feat_seed_fn(fname)))
+FEAT = pd.concat(FEAT, ignore_index=True)
+activate(CFG['EXTRA_MODE'])
 print('✅ Hücre 10')
 
 
 # ██████████████████████████████████████████████████████████████
-# HÜCRE 11 — ÖZET RAPOR v5 (bunu kopyalayıp gönderin)
+# HÜCRE 11 — ÖZET RAPOR v5 (son) (bunu kopyalayıp gönderin)
 # ██████████████████████████████████████████████████████████████
 def ms(x):
     x = np.asarray(x, float); x = x[~np.isnan(x)]
     return f'{x.mean():.4f} ± {x.std(ddof=1):.4f}' if len(x) > 1 else (f'{x[0]:.4f}' if len(x) else '—')
 
 out = []; P = out.append
-P('=' * 100); P('ÖZET RAPOR — v5'); P('=' * 100)
+P('=' * 100); P('ÖZET RAPOR — v5 (son)'); P('=' * 100)
 P('CFG: ' + json.dumps({k: v for k, v in CFG.items() if k != 'FEDPROX_MU'}, ensure_ascii=False))
 P('NET: ' + json.dumps(NET))
 P('\n[0] ÖZELLİK HİZALAMA / ORTAK SÜTUNLAR [R5]'); out.extend(OVERLAP_LINES)
@@ -1030,6 +1177,7 @@ for mode in CFG['FEATURE_MODES']:
     activate(mode); R = RESULTS[mode]; MAIN = R['MAIN']
     P('\n' + '#' * 100); P(f'# ÖZELLİK MODU: {mode}'); P('#' * 100)
     P('LEAKAGE: ' + json.dumps(BUNDLES[mode]['LEAK'], ensure_ascii=False))
+    P('ORTAK TEST SATIRI: ' + json.dumps({n: int(TEST_KEEP[n].sum()) for n in TEST_KEEP}))
     P('SEÇİLEN ÖZELLİKLER: ' + json.dumps({d: DATA[d]['features'] for d in DOMAINS}, ensure_ascii=False))
     P('MAJORITY: ' + json.dumps({k: round(v, 4) for k, v in R['MAJORITY'].items()}))
     P(f"BEST_LR: {json.dumps(R['BEST_LR'])} | FedProx μ={R['MU']}")
@@ -1073,31 +1221,86 @@ if len(CFG['FEATURE_MODES']) > 1:
         dom = ' | '.join(f"{d} acc Δ {(B[f'acc_{d}'].mean() - A[f'acc_{d}'].mean())*100:+.2f}" for d in BUNDLES[a_]['DOMAINS'] if f'acc_{d}' in A)
         P(f'{sc:<26} ' + ' ; '.join(parts)); P(f"{'':<26} {dom}")
 
-P('\n' + '#' * 100); P(f'# ABLATION / PENCERE / DRIFT (mod: {CFG["EXTRA_MODE"]})'); P('#' * 100)
-P('[F] ABLATION (mean ± std)')
-for c in ABL.config.unique():
-    g = ABL[ABL.config == c]
-    extra = f" | in-domain acc {ms(g.acc_in_domain)}, F1m {ms(g.f1m_in_domain)}" if 'acc_in_domain' in g and g.acc_in_domain.notna().any() else ''
-    P(f'{c:<30} acc {ms(g.acc)} | F1m {ms(g.f1_macro)} | bacc {ms(g.bacc)}{extra}')
-base = ABL[ABL.config == 'Full (HFL-DA, hier)'].sort_values('seed')
-nab = [c for c in ABL.config.unique() if c != 'Full (HFL-DA, hier)' and not c.startswith(('Single', 'LODO'))]
-for c in nab:
-    g = ABL[ABL.config == c].sort_values('seed')
-    if len(g) == len(base) and len(g) > 1 and not np.allclose(g.f1_macro.values, base.f1_macro.values):
-        p = stats.ttest_rel(g.f1_macro.values, base.f1_macro.values).pvalue
-        P(f'   {c:<28} ΔF1m={(g.f1_macro.mean()-base.f1_macro.mean())*100:+.2f} puan, p={p:.4f} (Bonferroni α={0.05/len(nab):.4f})')
-    elif len(g) == len(base):
-        P(f'   {c:<28} ΔF1m={(g.f1_macro.mean()-base.f1_macro.mean())*100:+.2f} puan')
-P('\n[G] PENCERE BOYUTU (mean ± std)')
-for (Wv, mode_), g in WIN.groupby(['W', 'mode']):
-    P(f'W={Wv:<3} {mode_:<12} acc {ms(g.acc)} | F1m {ms(g.f1_macro)}')
-P("\n[H] DRIFT (geciken saldırı tipinin recall'u)")
-P('Geciktirilen tipler: ' + str(DRIFT.held_types.iloc[0]))
-for a, g in DRIFT.groupby('algo'):
-    P(f'{a:<10} recall önce {ms(g.recall_before)} | sonra {ms(g.recall_after)} | son {ms(g.recall_final)} | acc {ms(g.acc)}')
+if CFG['RUN_EXTRA']:
+    P('\n' + '#' * 100); P(f'# ABLATION / PENCERE / DRIFT (mod: {CFG["EXTRA_MODE"]})'); P('#' * 100)
+    P('[F] ABLATION (mean ± std)')
+    for c in ABL.config.unique():
+        g = ABL[ABL.config == c]
+        extra = f" | in-domain acc {ms(g.acc_in_domain)}, F1m {ms(g.f1m_in_domain)}" if 'acc_in_domain' in g and g.acc_in_domain.notna().any() else ''
+        P(f'{c:<30} acc {ms(g.acc)} | F1m {ms(g.f1_macro)} | bacc {ms(g.bacc)}{extra}')
+    base = ABL[ABL.config == 'Full (HFL-DA, hier)'].sort_values('seed')
+    nab = [c for c in ABL.config.unique() if c != 'Full (HFL-DA, hier)' and not c.startswith(('Single', 'LODO'))]
+    for c in nab:
+        g = ABL[ABL.config == c].sort_values('seed')
+        if len(g) == len(base) and len(g) > 1 and not np.allclose(g.f1_macro.values, base.f1_macro.values):
+            p = stats.ttest_rel(g.f1_macro.values, base.f1_macro.values).pvalue
+            P(f'   {c:<28} ΔF1m={(g.f1_macro.mean()-base.f1_macro.mean())*100:+.2f} puan, p={p:.4f} (Bonferroni α={0.05/len(nab):.4f})')
+        elif len(g) == len(base):
+            P(f'   {c:<28} ΔF1m={(g.f1_macro.mean()-base.f1_macro.mean())*100:+.2f} puan')
+    P('\n[G] PENCERE BOYUTU (mean ± std)')
+    for (Wv, mode_), g in WIN.groupby(['W', 'mode']):
+        P(f'W={Wv:<3} {mode_:<12} acc {ms(g.acc)} | F1m {ms(g.f1_macro)}')
+    P("\n[H] DRIFT (geciken saldırı tipinin recall'u)")
+    P('Geciktirilen tipler: ' + str(DRIFT.held_types.iloc[0]))
+    for a, g in DRIFT.groupby('algo'):
+        P(f'{a:<10} recall önce {ms(g.recall_before)} | sonra {ms(g.recall_after)} | son {ms(g.recall_final)} | acc {ms(g.acc)}')
+
+P('\n' + '#' * 100); P(f'# [R7] SIRA / FOG ATAMASI DENEYİ (mod: {CFG["EXTRA_MODE"]}, {ORD.seed.nunique()} seed)'); P('#' * 100)
+for oname in ORDERS:
+    g0 = ORD[ORD.order == oname]
+    if len(g0):
+        P(f"{oname:<12} sıra {ORDERS[oname][0]} | fog: {g0.fogs.iloc[0]}")
+P(f"{'scenario':<24}" + ''.join(f'{o:>34}' for o in ORDERS))
+for sc in ORD.scenario.unique():
+    row = f'{sc:<24}'
+    for oname in ORDERS:
+        g = ORD[(ORD.order == oname) & (ORD.scenario == sc)]
+        row += f"{('acc ' + ms(g.acc) + ' F1 ' + f'{g.f1_macro.mean():.4f}') if len(g) else '—':>34}"
+    P(row)
+P('Eşleştirilmiş fark (sıra − v4_order, macro-F1, puan):')
+for sc in ORD.scenario.unique():
+    A = ORD[(ORD.order == 'v4_order') & (ORD.scenario == sc)].sort_values('seed')
+    parts = []
+    for oname in ORDERS:
+        if oname == 'v4_order':
+            continue
+        B = ORD[(ORD.order == oname) & (ORD.scenario == sc)].sort_values('seed')
+        if len(A) and len(A) == len(B):
+            md, lo, hi, p, _ = paired(B.f1_macro.values, A.f1_macro.values)
+            parts.append(f'{oname}: Δ {md*100:+.2f} [{lo*100:+.2f}, {hi*100:+.2f}] p={p:.3f}')
+    P(f'   {sc:<24} ' + ' | '.join(parts))
+for oname in ORDERS:
+    for a in ['HFL-DA']:
+        f_ = ORD[(ORD.order == oname) & (ORD.scenario == f'{a}_flat')].sort_values('seed')
+        h_ = ORD[(ORD.order == oname) & (ORD.scenario == f'{a}_hier')].sort_values('seed')
+        if len(f_) and len(f_) == len(h_):
+            P(f'   {oname:<12} {a}: en büyük |acc_flat − acc_hier| = {np.abs(f_.acc.values - h_.acc.values).max():.6f}')
+
+P('\n' + '#' * 100); P(f'# [R8] NİTELİK SIRASI SHUFFLE DENEYİ (mod: {CFG["EXTRA_MODE"]}, {FEAT.seed.nunique()} seed)'); P('#' * 100)
+P('Giriş vektöründeki ilk 5 pozisyon (her sıra ve veri seti için):')
+for fname in FEATURE_ORDERS:
+    P(f'  {fname:<8} ' + ' | '.join(f"{d}: {FEAT_LISTS[fname][d][:5]}" for d in FEAT_LISTS[fname]))
+P(f"{'scenario':<24}" + ''.join(f'{f:>10}' for f in FEATURE_ORDERS) + f"{'aralık':>10}")
+for sc in FEAT.scenario.unique():
+    vals = [FEAT[(FEAT.forder == f) & (FEAT.scenario == sc)].f1_macro.mean() for f in FEATURE_ORDERS]
+    P(f'{sc:<24}' + ''.join(f'{v*100:>10.2f}' for v in vals) + f'{(max(vals)-min(vals))*100:>10.2f}')
+P(f'(değerler macro-F1 %, {FEAT.seed.nunique()} seed ortalaması; aralık = en yüksek − en düşük)')
+P('Eşleştirilmiş fark (sıra − column, macro-F1, puan):')
+for sc in FEAT.scenario.unique():
+    A = FEAT[(FEAT.forder == 'column') & (FEAT.scenario == sc)].sort_values('seed')
+    parts = []
+    for fname in FEATURE_ORDERS[1:]:
+        Bq = FEAT[(FEAT.forder == fname) & (FEAT.scenario == sc)].sort_values('seed')
+        if len(A) and len(A) == len(Bq):
+            md, lo, hi, p, _ = paired(Bq.f1_macro.values, A.f1_macro.values)
+            parts.append(f'{fname}: {md*100:+.2f} (p={p:.3f})')
+    P(f'   {sc:<24} ' + ' | '.join(parts))
+P(f'Accuracy (%, {FEAT.seed.nunique()} seed ortalaması):')
+for sc in FEAT.scenario.unique():
+    P(f'   {sc:<24} ' + ' '.join(f"{FEAT[(FEAT.forder == f) & (FEAT.scenario == sc)].acc.mean()*100:.2f}" for f in FEATURE_ORDERS))
 
 REPORT = '\n'.join(out)
 print(REPORT)
-with open(f'{RESULTS_DIR}/OZET_RAPOR_v5.txt', 'w', encoding='utf-8') as f:
+with open(f'{RESULTS_DIR}/OZET_RAPOR_v5_final.txt', 'w', encoding='utf-8') as f:
     f.write(REPORT)
-print(f'\n✅ Bitti. Rapor: {RESULTS_DIR}/OZET_RAPOR_v5.txt')
+print(f'\n✅ Bitti. Rapor: {RESULTS_DIR}/OZET_RAPOR_v5_final.txt')
