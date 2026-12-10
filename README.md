@@ -17,10 +17,8 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 | `results/OZET_RAPOR.txt` | Summary report printed by the last cell (configuration, selected hyperparameters, statistics) |
 | `code/Ramil_FL_v5.ipynb` | v5 revision run (Colab notebook with outputs); v4 files are unchanged |
 | `code/Ramil_FL_v5.py` | The same v5 code as a single Python script |
-| `code/Ramil_FL_v6.py` | v6: v5 plus a common test set for the base/strict comparison and a dataset-order / fog-assignment experiment |
-| `code/Ramil_FL_v5_final.ipynb` | Final v5 run (Colab notebook with outputs; same code as `code/Ramil_FL_v6.py`): common test set, shuffled centralized baselines, dataset-order / fog-assignment experiment |
-| `results/v5/OZET_RAPOR_v5_final.txt` | Raw summary report of the final v5 run |
-| `results/v5/FL_v5_Sonuc_Tablolari.docx` | Final v5 result tables with explanations (Turkish) |
+| `results/v5/OZET_RAPOR_v5.txt` | Raw summary report printed by the v5 notebook |
+| `results/v5/FL_v5_Sonuc_Raporu.docx` | v5 result tables with explanations and the comparison with v4 (Turkish) |
 
 ## v5 revision (changes relative to v4)
 
@@ -28,6 +26,9 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 - **Learning rate selected on the validation set for every method**, including local-only and all centralized baselines. The grid now includes 0.1, and selection averages two seeds.
 - **Leakage study:** every experiment runs with two feature sets: `base` (the v4 columns) and `strict`. `strict` additionally drops suspicious identifier and protocol-state columns: in Edge-IIoTset `udp.stream`, `tcp.ack_raw`, `tcp.ack`, checksums, `tcp.options`, `tcp.dstport`, `tcp.srcport` and payload/URI text fields; in TON_IoT `src_port`, `dns_query` and `http_uri`; in every dataset, high-cardinality free-text columns. Single-feature AUC is reported for every selected feature.
 - **Centralized baselines:** in `Central_seq` (the v4 method) clients are processed in a fixed order, so every mini-batch comes from a single dataset. `Central_mixed` uses the same stream and step budget but shuffles each round's records across all datasets. `Central_offline` trains on the full training set with shuffled mini-batches.
+- **Common test set:** a test row that duplicates a training row under either feature set is removed from both, so `base` and `strict` are evaluated on the same 8,463 test rows.
+- **Dataset order and fog assignment:** the main experiments are repeated with the datasets in different orders (for example TON_IoT last), with different fog pairings, and with the two clients of each dataset placed in different fog nodes.
+- **Feature-order (shuffle) experiment:** the 20 selected features of each dataset are placed in the input vector in seven different orders (CSV column order, ANOVA-F order and five random permutations), and the results of each order are reported separately.
 - **Feature alignment report:** the summary reports the same-name columns shared by the datasets and how many input positions carry the same feature in all four domains. This motivates the per-domain input adapters in HFL-DA.
 
 ## What the code does
