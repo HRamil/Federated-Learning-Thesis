@@ -1,0 +1,371 @@
+====================================================================================================
+ÖZET RAPOR — v5 (son)
+====================================================================================================
+CFG: {"DATA_SEED": 42, "MAX_SAMPLES": 15000, "TEST_FRAC": 0.2, "VAL_FRAC": 0.1, "N_FEATURES": 20, "N_EDGE": 8, "N_FOG": 2, "ROUNDS": 30, "RECORDS_PER_ROUND": 40, "WINDOW": 30, "LOCAL_EPOCHS": 3, "BATCH": 32, "PACKET_LOSS": 0.05, "CLIENT_DROPOUT": 0.1, "LR_GRID": [0.001, 0.005, 0.01, 0.05, 0.1], "MU_GRID": [0.001, 0.01, 0.1, 1.0], "TUNE_SEEDS": [42, 43], "MAIN_SEEDS": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51], "ABL_SEEDS": [42, 43, 44, 45, 46], "TOST_MARGIN": 0.01, "HIDDEN": 64, "OFFLINE_EPOCHS": 10, "OFFLINE_BATCH": 64, "TEXT_MAX_UNIQUE": 50, "FEATURE_MODES": ["base", "strict"], "EXTRA_MODE": "strict", "RUN_EXTRA": true, "ORDER_SEEDS": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]}
+NET: {"edge_fog": {"bw_mbps": 20.0, "delay_ms": 5.0, "jitter_ms": 1.0}, "fog_cloud": {"bw_mbps": 50.0, "delay_ms": 40.0, "jitter_ms": 5.0}, "edge_cloud": {"bw_mbps": 10.0, "delay_ms": 50.0, "jitter_ms": 5.0}, "cloud_ingress_mbps": 50.0, "fog_ingress_mbps": 100.0, "transfer_loss": 0.02, "bytes_per_param": 4}
+
+[0] ÖZELLİK HİZALAMA / ORTAK SÜTUNLAR [R5]
+[base] Aynı adlı ham sütunlar (normalize edilmiş adlar):
+   TON_IoT ∩ N_BaIoT: ham 0 [] | seçilen 20 içinde 0 []
+   TON_IoT ∩ CIC_IoT: ham 1 ['duration'] | seçilen 20 içinde 0 []
+   TON_IoT ∩ EdgeIIoT: ham 0 [] | seçilen 20 içinde 0 []
+   N_BaIoT ∩ CIC_IoT: ham 0 [] | seçilen 20 içinde 0 []
+   N_BaIoT ∩ EdgeIIoT: ham 0 [] | seçilen 20 içinde 0 []
+   CIC_IoT ∩ EdgeIIoT: ham 0 [] | seçilen 20 içinde 0 []
+   Dört veri setinin hepsinde ortak ham sütun: 0 []
+   Giriş vektöründe dört domain için aynı özelliği taşıyan pozisyon sayısı: 0/20
+[strict] Aynı adlı ham sütunlar (normalize edilmiş adlar):
+   TON_IoT ∩ N_BaIoT: ham 0 [] | seçilen 20 içinde 0 []
+   TON_IoT ∩ CIC_IoT: ham 1 ['duration'] | seçilen 20 içinde 0 []
+   TON_IoT ∩ EdgeIIoT: ham 0 [] | seçilen 20 içinde 0 []
+   N_BaIoT ∩ CIC_IoT: ham 0 [] | seçilen 20 içinde 0 []
+   N_BaIoT ∩ EdgeIIoT: ham 0 [] | seçilen 20 içinde 0 []
+   CIC_IoT ∩ EdgeIIoT: ham 0 [] | seçilen 20 içinde 0 []
+   Dört veri setinin hepsinde ortak ham sütun: 0 []
+   Giriş vektöründe dört domain için aynı özelliği taşıyan pozisyon sayısı: 0/20
+
+####################################################################################################
+# ÖZELLİK MODU: base
+####################################################################################################
+LEAKAGE: {"TON_IoT": {"test_rows": 3000, "duplicates_of_train": 177, "removed_common": 1211, "test_rows_used": 1789, "dropped_columns": ["label", "type", "src_ip", "dst_ip"], "dropped_text_columns": [], "n_candidate_columns": 40, "top_single_feature_auc": {"proto": 0.786, "dns_qtype": 0.7259, "dns_qclass": 0.7196, "dns_AA": 0.7196, "dns_RD": 0.7142}, "features_auc_ge_0_99": []}, "N_BaIoT": {"test_rows": 3000, "duplicates_of_train": 30, "removed_common": 30, "test_rows_used": 2970, "dropped_columns": ["__type"], "dropped_text_columns": [], "n_candidate_columns": 115, "top_single_feature_auc": {"HH_jit_L0.01_mean": 0.9461, "HpHp_L0.01_std": 0.9124, "HH_L0.01_radius": 0.8343, "MI_dir_L5_weight": 0.8276, "H_L5_weight": 0.8275}, "features_auc_ge_0_99": []}, "CIC_IoT": {"test_rows": 3000, "duplicates_of_train": 0, "removed_common": 0, "test_rows_used": 3000, "dropped_columns": ["label"], "dropped_text_columns": [], "n_candidate_columns": 46, "top_single_feature_auc": {"rst_count": 0.9857, "urg_count": 0.9817, "Variance": 0.9554, "Header_Length": 0.9489, "Radius": 0.9465}, "features_auc_ge_0_99": []}, "EdgeIIoT": {"test_rows": 3000, "duplicates_of_train": 14, "removed_common": 2296, "test_rows_used": 704, "dropped_columns": ["Attack_label", "Attack_type", "frame.time", "ip.src_host", "ip.dst_host", "arp.src.proto_ipv4", "arp.dst.proto_ipv4", "http.file_data", "http.request.full_uri", "icmp.transmit_timestamp", "dns.qry.name"], "dropped_text_columns": [], "n_candidate_columns": 52, "top_single_feature_auc": {"dns.qry.name.len": 0.9991, "mqtt.protoname": 0.95, "mqtt.conack.flags": 0.949, "mqtt.topic": 0.9484, "tcp.options": 0.8871}, "features_auc_ge_0_99": ["dns.qry.name.len"]}}
+ORTAK TEST SATIRI: {"TON_IoT": 1789, "N_BaIoT": 2970, "CIC_IoT": 3000, "EdgeIIoT": 704}
+SEÇİLEN ÖZELLİKLER: {"TON_IoT": ["src_port", "dst_port", "proto", "conn_state", "src_pkts", "src_ip_bytes", "dns_query", "dns_qclass", "dns_qtype", "dns_rcode", "dns_AA", "dns_RD", "dns_RA", "dns_rejected", "ssl_version", "ssl_cipher", "ssl_resumed", "ssl_established", "http_uri", "weird_notice"], "N_BaIoT": ["MI_dir_L5_weight", "MI_dir_L3_weight", "MI_dir_L1_weight", "MI_dir_L0.1_weight", "MI_dir_L0.01_weight", "H_L5_weight", "H_L3_weight", "H_L1_weight", "H_L0.1_weight", "H_L0.01_weight", "HH_L3_std", "HH_L1_std", "HH_L0.1_std", "HH_L0.01_std", "HH_L0.01_radius", "HH_jit_L0.01_mean", "HpHp_L3_std", "HpHp_L1_std", "HpHp_L0.1_std", "HpHp_L0.01_std"], "CIC_IoT": ["Header_Length", "Duration", "ack_flag_number", "syn_count", "urg_count", "rst_count", "HTTPS", "TCP", "Tot sum", "Max", "AVG", "Std", "Tot size", "IAT", "Number", "Magnitue", "Radius", "Covariance", "Variance", "Weight"], "EdgeIIoT": ["icmp.checksum", "icmp.seq_le", "http.request.method", "http.referer", "http.request.version", "http.response", "tcp.ack", "tcp.ack_raw", "tcp.checksum", "tcp.dstport", "tcp.flags", "tcp.flags.ack", "tcp.options", "udp.stream", "dns.qry.name.len", "mqtt.conack.flags", "mqtt.hdrflags", "mqtt.msgtype", "mqtt.protoname", "mqtt.topic"]}
+MAJORITY: {"TON_IoT": 0.7943, "N_BaIoT": 0.8316, "CIC_IoT": 0.9763, "EdgeIIoT": 0.5625, "GLOBAL": 0.8423}
+BEST_LR: {"FedAvg": 0.05, "FedProx": 0.05, "Streaming": 0.01, "FedBN": 0.05, "HFL-DA": 0.01, "Local": 0.01, "Central_seq_shared": 0.005, "Central_seq_adapters": 0.005, "Central_mixed_shared": 0.005, "Central_mixed_adapters": 0.005, "Central_offline_shared": 0.01, "Central_offline_adapters": 0.05} | FedProx μ=1.0
+LR seçim tablosu (doğrulama macro-F1):
+  [base] FedAvg                    0.001: 0.8741 | 0.005: 0.9383 | 0.01: 0.9498 | 0.05: 0.9593 | 0.1: 0.9544  → 0.05
+  [base] FedProx                   0.001: 0.8741 | 0.005: 0.9382 | 0.01: 0.9503 | 0.05: 0.9577 | 0.1: 0.9576  → 0.05
+  [base] Streaming                 0.001: 0.9276 | 0.005: 0.9581 | 0.01: 0.9595 | 0.05: 0.9503 | 0.1: 0.9464  → 0.01
+  [base] FedBN                     0.001: 0.8719 | 0.005: 0.9423 | 0.01: 0.9603 | 0.05: 0.9671 | 0.1: 0.9644  → 0.05
+  [base] HFL-DA                    0.001: 0.8797 | 0.005: 0.9677 | 0.01: 0.9724 | 0.05: 0.9696 | 0.1: 0.9679  → 0.01
+  [base] Local                     0.001: 0.9493 | 0.005: 0.9641 | 0.01: 0.9647 | 0.05: 0.9466 | 0.1: 0.9445  → 0.01
+  [base] Central_seq_shared        0.001: 0.9454 | 0.005: 0.9659 | 0.01: 0.9574 | 0.05: 0.9566 | 0.1: 0.9425  → 0.005
+  [base] Central_seq_adapters      0.001: 0.9632 | 0.005: 0.9788 | 0.01: 0.9748 | 0.05: 0.9706 | 0.1: 0.9696  → 0.005
+  [base] Central_mixed_shared      0.001: 0.9574 | 0.005: 0.9681 | 0.01: 0.9673 | 0.05: 0.9656 | 0.1: 0.9626  → 0.005
+  [base] Central_mixed_adapters    0.001: 0.9635 | 0.005: 0.9778 | 0.01: 0.9772 | 0.05: 0.9733 | 0.1: 0.9728  → 0.005
+  [base] Central_offline_shared    0.001: 0.9814 | 0.005: 0.9849 | 0.01: 0.9859 | 0.05: 0.9847 | 0.1: 0.9839  → 0.01
+  [base] Central_offline_adapters  0.001: 0.9844 | 0.005: 0.9869 | 0.01: 0.9863 | 0.05: 0.9871 | 0.1: 0.9868  → 0.05
+  [base] FedProx μ 0.001: 0.9574 | 0.01: 0.9577 | 0.1: 0.9593 | 1.0: 0.9601  → 1.0
+
+[A] ANA SONUÇLAR (mean ± std, 10 seed)
+scenario                                   acc                bacc            f1_macro                 mcc        bw_total_MiB        bw_cloud_MiB         lat_ms_mean
+FedAvg_flat                    0.9559 ± 0.0227     0.9633 ± 0.0126     0.9253 ± 0.0317     0.8588 ± 0.0526     6.4245 ± 0.0440     6.4245 ± 0.0440   166.1300 ± 5.1683
+FedAvg_hier                    0.9559 ± 0.0227     0.9633 ± 0.0126     0.9253 ± 0.0317     0.8588 ± 0.0526     8.1100 ± 0.0440     1.6855 ± 0.0000   131.3897 ± 2.8635
+FedProx_hier                   0.9619 ± 0.0048     0.9672 ± 0.0057     0.9334 ± 0.0078     0.8720 ± 0.0143     8.1100 ± 0.0440     1.6855 ± 0.0000   131.3897 ± 2.8635
+Streaming_hier                 0.9603 ± 0.0071     0.9611 ± 0.0040     0.9304 ± 0.0109     0.8655 ± 0.0189     8.1100 ± 0.0440     1.6855 ± 0.0000   131.3897 ± 2.8635
+FedBN_hier                     0.9682 ± 0.0037     0.9750 ± 0.0026     0.9440 ± 0.0060     0.8923 ± 0.0108     7.6871 ± 0.0417     1.5976 ± 0.0000   130.2928 ± 2.8546
+HFL-DA_flat                    0.9686 ± 0.0037     0.9761 ± 0.0023     0.9448 ± 0.0061     0.8940 ± 0.0111     6.4122 ± 0.0444     6.4122 ± 0.0444   166.1139 ± 5.1632
+HFL-DA_hier                    0.9686 ± 0.0037     0.9761 ± 0.0023     0.9448 ± 0.0061     0.8940 ± 0.0111     7.4238 ± 0.0444     1.0117 ± 0.0000   128.4116 ± 2.7862
+LocalOnly                      0.9621 ± 0.0083     0.9695 ± 0.0063     0.9342 ± 0.0127     0.8745 ± 0.0219     0.0000 ± 0.0000     0.0000 ± 0.0000     0.0000 ± 0.0000
+Central_seq_shared             0.9625 ± 0.0052     0.9696 ± 0.0057     0.9346 ± 0.0081     0.8749 ± 0.0140                   —                   —                   —
+Central_seq_adapters           0.9700 ± 0.0038     0.9772 ± 0.0033     0.9471 ± 0.0062     0.8982 ± 0.0112                   —                   —                   —
+Central_mixed_shared           0.9684 ± 0.0038     0.9683 ± 0.0060     0.9436 ± 0.0060     0.8902 ± 0.0109                   —                   —                   —
+Central_mixed_adapters         0.9749 ± 0.0036     0.9756 ± 0.0058     0.9549 ± 0.0060     0.9118 ± 0.0111                   —                   —                   —
+Central_offline_shared         0.9838 ± 0.0007     0.9829 ± 0.0015     0.9704 ± 0.0013     0.9414 ± 0.0025                   —                   —                   —
+Central_offline_adapters       0.9851 ± 0.0006     0.9832 ± 0.0015     0.9726 ± 0.0010     0.9456 ± 0.0018                   —                   —                   —
+
+[B] DOMAIN BAZLI ACCURACY / MACRO-F1
+FedAvg_flat               TON_IoT: acc 0.9096 ± 0.0149, F1m 0.8756 ± 0.0172 | N_BaIoT: acc 0.9707 ± 0.0516, F1m 0.9564 ± 0.0673 | CIC_IoT: acc 0.9640 ± 0.0112, F1m 0.7764 ± 0.0426 | EdgeIIoT: acc 0.9766 ± 0.0415, F1m 0.9754 ± 0.0446
+FedAvg_hier               TON_IoT: acc 0.9096 ± 0.0149, F1m 0.8756 ± 0.0172 | N_BaIoT: acc 0.9707 ± 0.0516, F1m 0.9564 ± 0.0673 | CIC_IoT: acc 0.9640 ± 0.0112, F1m 0.7764 ± 0.0426 | EdgeIIoT: acc 0.9766 ± 0.0415, F1m 0.9754 ± 0.0446
+FedProx_hier              TON_IoT: acc 0.9073 ± 0.0136, F1m 0.8734 ± 0.0159 | N_BaIoT: acc 0.9834 ± 0.0070, F1m 0.9712 ± 0.0117 | CIC_IoT: acc 0.9664 ± 0.0098, F1m 0.7823 ± 0.0370 | EdgeIIoT: acc 0.9908 ± 0.0109, F1m 0.9906 ± 0.0112
+Streaming_hier            TON_IoT: acc 0.9211 ± 0.0107, F1m 0.8887 ± 0.0138 | N_BaIoT: acc 0.9743 ± 0.0123, F1m 0.9564 ± 0.0198 | CIC_IoT: acc 0.9615 ± 0.0111, F1m 0.7518 ± 0.0455 | EdgeIIoT: acc 0.9953 ± 0.0044, F1m 0.9952 ± 0.0045
+FedBN_hier                TON_IoT: acc 0.9075 ± 0.0171, F1m 0.8760 ± 0.0198 | N_BaIoT: acc 0.9929 ± 0.0013, F1m 0.9875 ± 0.0023 | CIC_IoT: acc 0.9734 ± 0.0031, F1m 0.8107 ± 0.0179 | EdgeIIoT: acc 0.9956 ± 0.0034, F1m 0.9955 ± 0.0035
+HFL-DA_flat               TON_IoT: acc 0.9087 ± 0.0176, F1m 0.8774 ± 0.0211 | N_BaIoT: acc 0.9932 ± 0.0021, F1m 0.9880 ± 0.0035 | CIC_IoT: acc 0.9733 ± 0.0076, F1m 0.8132 ± 0.0283 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+HFL-DA_hier               TON_IoT: acc 0.9087 ± 0.0176, F1m 0.8774 ± 0.0211 | N_BaIoT: acc 0.9932 ± 0.0021, F1m 0.9880 ± 0.0035 | CIC_IoT: acc 0.9733 ± 0.0076, F1m 0.8132 ± 0.0283 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+LocalOnly                 TON_IoT: acc 0.9030 ± 0.0120, F1m 0.8691 ± 0.0115 | N_BaIoT: acc 0.9927 ± 0.0030, F1m 0.9871 ± 0.0052 | CIC_IoT: acc 0.9588 ± 0.0195, F1m 0.7627 ± 0.0576 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+Central_seq_shared        TON_IoT: acc 0.9000 ± 0.0092, F1m 0.8657 ± 0.0098 | N_BaIoT: acc 0.9858 ± 0.0062, F1m 0.9753 ± 0.0104 | CIC_IoT: acc 0.9703 ± 0.0078, F1m 0.7967 ± 0.0310 | EdgeIIoT: acc 0.9895 ± 0.0151, F1m 0.9892 ± 0.0156
+Central_seq_adapters      TON_IoT: acc 0.9115 ± 0.0160, F1m 0.8806 ± 0.0189 | N_BaIoT: acc 0.9932 ± 0.0012, F1m 0.9879 ± 0.0021 | CIC_IoT: acc 0.9756 ± 0.0031, F1m 0.8226 ± 0.0149 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+Central_mixed_shared      TON_IoT: acc 0.9126 ± 0.0112, F1m 0.8802 ± 0.0126 | N_BaIoT: acc 0.9907 ± 0.0039, F1m 0.9836 ± 0.0066 | CIC_IoT: acc 0.9732 ± 0.0020, F1m 0.7811 ± 0.0213 | EdgeIIoT: acc 0.9949 ± 0.0043, F1m 0.9948 ± 0.0044
+Central_mixed_adapters    TON_IoT: acc 0.9328 ± 0.0149, F1m 0.9058 ± 0.0182 | N_BaIoT: acc 0.9922 ± 0.0031, F1m 0.9863 ± 0.0054 | CIC_IoT: acc 0.9777 ± 0.0012, F1m 0.8122 ± 0.0247 | EdgeIIoT: acc 0.9974 ± 0.0006, F1m 0.9974 ± 0.0006
+Central_offline_shared    TON_IoT: acc 0.9661 ± 0.0015, F1m 0.9495 ± 0.0021 | N_BaIoT: acc 0.9941 ± 0.0008, F1m 0.9896 ± 0.0015 | CIC_IoT: acc 0.9804 ± 0.0011, F1m 0.8469 ± 0.0076 | EdgeIIoT: acc 1.0000 ± 0.0000, F1m 1.0000 ± 0.0000
+Central_offline_adapters  TON_IoT: acc 0.9694 ± 0.0014, F1m 0.9544 ± 0.0021 | N_BaIoT: acc 0.9944 ± 0.0005, F1m 0.9901 ± 0.0008 | CIC_IoT: acc 0.9817 ± 0.0018, F1m 0.8476 ± 0.0103 | EdgeIIoT: acc 1.0000 ± 0.0000, F1m 1.0000 ± 0.0000
+
+[C] SINIF BAZLI (normal / attack)
+FedAvg_flat                normal P 0.8020 ± 0.0761 R 0.9740 ± 0.0130 | attack P 0.9949 ± 0.0025 R 0.9525 ± 0.0279
+FedAvg_hier                normal P 0.8020 ± 0.0761 R 0.9740 ± 0.0130 | attack P 0.9949 ± 0.0025 R 0.9525 ± 0.0279
+FedProx_hier               normal P 0.8188 ± 0.0219 R 0.9750 ± 0.0118 | attack P 0.9951 ± 0.0023 R 0.9594 ± 0.0061
+Streaming_hier             normal P 0.8198 ± 0.0375 R 0.9623 ± 0.0142 | attack P 0.9927 ± 0.0027 R 0.9599 ± 0.0105
+FedBN_hier                 normal P 0.8411 ± 0.0182 R 0.9849 ± 0.0054 | attack P 0.9971 ± 0.0010 R 0.9651 ± 0.0048
+HFL-DA_flat                normal P 0.8418 ± 0.0184 R 0.9871 ± 0.0038 | attack P 0.9975 ± 0.0007 R 0.9652 ± 0.0046
+HFL-DA_hier                normal P 0.8418 ± 0.0184 R 0.9871 ± 0.0038 | attack P 0.9975 ± 0.0007 R 0.9652 ± 0.0046
+LocalOnly                  normal P 0.8188 ± 0.0415 R 0.9802 ± 0.0179 | attack P 0.9962 ± 0.0034 R 0.9587 ± 0.0120
+Central_seq_shared         normal P 0.8191 ± 0.0277 R 0.9800 ± 0.0156 | attack P 0.9961 ± 0.0029 R 0.9592 ± 0.0079
+Central_seq_adapters       normal P 0.8478 ± 0.0189 R 0.9877 ± 0.0074 | attack P 0.9976 ± 0.0014 R 0.9667 ± 0.0050
+Central_mixed_shared       normal P 0.8524 ± 0.0242 R 0.9682 ± 0.0159 | attack P 0.9939 ± 0.0030 R 0.9684 ± 0.0063
+Central_mixed_adapters     normal P 0.8787 ± 0.0217 R 0.9766 ± 0.0142 | attack P 0.9955 ± 0.0027 R 0.9746 ± 0.0054
+Central_offline_shared     normal P 0.9211 ± 0.0030 R 0.9816 ± 0.0029 | attack P 0.9965 ± 0.0006 R 0.9842 ± 0.0007
+Central_offline_adapters   normal P 0.9290 ± 0.0065 R 0.9805 ± 0.0044 | attack P 0.9963 ± 0.0008 R 0.9859 ± 0.0014
+
+[D] KONTROL: aynı koşullarda topolojiler (beklenen: doğruluk metrikleri aynı) [R1]
+   FedAvg: seed bazında en büyük |acc_flat − acc_hier| = 0.000000 | dropout olayı flat 22.6 / hier 22.6 | kayıp kayıt flat 484.5 / hier 484.5
+   HFL-DA: seed bazında en büyük |acc_flat − acc_hier| = 0.000000 | dropout olayı flat 22.6 / hier 22.6 | kayıp kayıt flat 484.5 / hier 484.5
+   Merkezi modellerin SGD adım sayısı (ortalama): Central_seq_shared: 898, Central_seq_adapters: 898, Central_mixed_shared: 910, Central_mixed_adapters: 910, Central_offline_shared: 6750, Central_offline_adapters: 6750
+
+[E] İSTATİSTİK
+acc      FedAvg_hier − FedAvg_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+acc      HFL-DA_hier − HFL-DA_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+acc      HFL-DA_hier − FedAvg_hier: Δ=+1.27 puan [%95 GA -0.36, +2.91] p=0.1125 (anlamlı değil @α=0.0045) | TOST(±1) p=0.6425 → eşdeğerlik gösterilemedi
+acc      HFL-DA_hier − FedBN_hier: Δ=+0.04 puan [%95 GA -0.38, +0.46] p=0.8192 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0003 → EŞDEĞER
+acc      FedProx_hier − FedAvg_hier: Δ=+0.60 puan [%95 GA -1.03, +2.22] p=0.4263 (anlamlı değil @α=0.0045) | TOST(±1) p=0.2945 → eşdeğerlik gösterilemedi
+acc      Streaming_hier − FedAvg_hier: Δ=+0.44 puan [%95 GA -1.15, +2.03] p=0.5505 (anlamlı değil @α=0.0045) | TOST(±1) p=0.2216 → eşdeğerlik gösterilemedi
+acc      HFL-DA_hier − LocalOnly: Δ=+0.65 puan [%95 GA -0.11, +1.42] p=0.0854 (anlamlı değil @α=0.0045) | TOST(±1) p=0.1649 → eşdeğerlik gösterilemedi
+acc      HFL-DA_hier − Central_mixed_adapters: Δ=-0.63 puan [%95 GA -1.08, -0.18] p=0.0119 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0482 → EŞDEĞER
+acc      FedAvg_hier − Central_mixed_shared: Δ=-1.25 puan [%95 GA -3.06, +0.57] p=0.1547 (anlamlı değil @α=0.0045) | TOST(±1) p=0.6168 → eşdeğerlik gösterilemedi
+acc      Central_mixed_shared − Central_seq_shared: Δ=+0.59 puan [%95 GA +0.22, +0.96] p=0.0054 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0160 → EŞDEĞER
+acc      Central_mixed_adapters − Central_seq_adapters: Δ=+0.49 puan [%95 GA +0.21, +0.77] p=0.0032 (anlamlı @α=0.0045) | TOST(±1) p=0.0013 → EŞDEĞER
+f1_macro FedAvg_hier − FedAvg_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+f1_macro HFL-DA_hier − HFL-DA_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+f1_macro HFL-DA_hier − FedAvg_hier: Δ=+1.95 puan [%95 GA -0.35, +4.25] p=0.0867 (anlamlı değil @α=0.0045) | TOST(±1) p=0.8138 → eşdeğerlik gösterilemedi
+f1_macro HFL-DA_hier − FedBN_hier: Δ=+0.08 puan [%95 GA -0.61, +0.77] p=0.7979 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0072 → EŞDEĞER
+f1_macro FedProx_hier − FedAvg_hier: Δ=+0.81 puan [%95 GA -1.46, +3.09] p=0.4400 (anlamlı değil @α=0.0045) | TOST(±1) p=0.4286 → eşdeğerlik gösterilemedi
+f1_macro Streaming_hier − FedAvg_hier: Δ=+0.51 puan [%95 GA -1.73, +2.75] p=0.6205 (anlamlı değil @α=0.0045) | TOST(±1) p=0.3153 → eşdeğerlik gösterilemedi
+f1_macro HFL-DA_hier − LocalOnly: Δ=+1.06 puan [%95 GA -0.13, +2.25] p=0.0744 (anlamlı değil @α=0.0045) | TOST(±1) p=0.5441 → eşdeğerlik gösterilemedi
+f1_macro HFL-DA_hier − Central_mixed_adapters: Δ=-1.01 puan [%95 GA -1.76, -0.25] p=0.0148 (anlamlı değil @α=0.0045) | TOST(±1) p=0.5063 → eşdeğerlik gösterilemedi
+f1_macro FedAvg_hier − Central_mixed_shared: Δ=-1.83 puan [%95 GA -4.43, +0.76] p=0.1443 (anlamlı değil @α=0.0045) | TOST(±1) p=0.7571 → eşdeğerlik gösterilemedi
+f1_macro Central_mixed_shared − Central_seq_shared: Δ=+0.90 puan [%95 GA +0.37, +1.43] p=0.0039 (anlamlı @α=0.0045) | TOST(±1) p=0.3384 → eşdeğerlik gösterilemedi
+f1_macro Central_mixed_adapters − Central_seq_adapters: Δ=+0.78 puan [%95 GA +0.34, +1.23] p=0.0033 (anlamlı @α=0.0045) | TOST(±1) p=0.1464 → eşdeğerlik gösterilemedi
+ANOVA (macro-F1, 7 FL senaryosu): F=2.466, p=0.0332
+
+####################################################################################################
+# ÖZELLİK MODU: strict
+####################################################################################################
+LEAKAGE: {"TON_IoT": {"test_rows": 3000, "duplicates_of_train": 1211, "removed_common": 1211, "test_rows_used": 1789, "dropped_columns": ["label", "type", "src_ip", "dst_ip", "src_port", "dns_query", "http_uri"], "dropped_text_columns": [], "n_candidate_columns": 37, "top_single_feature_auc": {"proto": 0.786, "dns_qtype": 0.7259, "dns_qclass": 0.7196, "dns_AA": 0.7196, "dns_RD": 0.7142}, "features_auc_ge_0_99": []}, "N_BaIoT": {"test_rows": 3000, "duplicates_of_train": 30, "removed_common": 30, "test_rows_used": 2970, "dropped_columns": ["__type"], "dropped_text_columns": [], "n_candidate_columns": 115, "top_single_feature_auc": {"HH_jit_L0.01_mean": 0.9461, "HpHp_L0.01_std": 0.9124, "HH_L0.01_radius": 0.8343, "MI_dir_L5_weight": 0.8276, "H_L5_weight": 0.8275}, "features_auc_ge_0_99": []}, "CIC_IoT": {"test_rows": 3000, "duplicates_of_train": 0, "removed_common": 0, "test_rows_used": 3000, "dropped_columns": ["label"], "dropped_text_columns": [], "n_candidate_columns": 46, "top_single_feature_auc": {"rst_count": 0.9857, "urg_count": 0.9817, "Variance": 0.9554, "Header_Length": 0.9489, "Radius": 0.9465}, "features_auc_ge_0_99": []}, "EdgeIIoT": {"test_rows": 3000, "duplicates_of_train": 2296, "removed_common": 2296, "test_rows_used": 704, "dropped_columns": ["Attack_label", "Attack_type", "frame.time", "ip.src_host", "ip.dst_host", "arp.src.proto_ipv4", "arp.dst.proto_ipv4", "http.file_data", "http.request.full_uri", "icmp.transmit_timestamp", "dns.qry.name", "udp.stream", "tcp.ack_raw", "tcp.ack", "tcp.checksum", "icmp.checksum", "tcp.options", "tcp.dstport", "tcp.srcport", "tcp.payload", "http.request.uri.query", "http.referer", "mqtt.msg", "mqtt.topic"], "dropped_text_columns": [], "n_candidate_columns": 39, "top_single_feature_auc": {"dns.qry.name.len": 0.9991, "mqtt.protoname": 0.95, "mqtt.conack.flags": 0.949, "tcp.seq": 0.7233, "tcp.flags": 0.6992}, "features_auc_ge_0_99": ["dns.qry.name.len"]}}
+ORTAK TEST SATIRI: {"TON_IoT": 1789, "N_BaIoT": 2970, "CIC_IoT": 3000, "EdgeIIoT": 704}
+SEÇİLEN ÖZELLİKLER: {"TON_IoT": ["dst_port", "proto", "conn_state", "src_pkts", "src_ip_bytes", "dns_qclass", "dns_qtype", "dns_rcode", "dns_AA", "dns_RD", "dns_RA", "dns_rejected", "ssl_version", "ssl_cipher", "ssl_resumed", "ssl_established", "http_trans_depth", "http_method", "http_version", "weird_notice"], "N_BaIoT": ["MI_dir_L5_weight", "MI_dir_L3_weight", "MI_dir_L1_weight", "MI_dir_L0.1_weight", "MI_dir_L0.01_weight", "H_L5_weight", "H_L3_weight", "H_L1_weight", "H_L0.1_weight", "H_L0.01_weight", "HH_L3_std", "HH_L1_std", "HH_L0.1_std", "HH_L0.01_std", "HH_L0.01_radius", "HH_jit_L0.01_mean", "HpHp_L3_std", "HpHp_L1_std", "HpHp_L0.1_std", "HpHp_L0.01_std"], "CIC_IoT": ["Header_Length", "Duration", "ack_flag_number", "syn_count", "urg_count", "rst_count", "HTTPS", "TCP", "Tot sum", "Max", "AVG", "Std", "Tot size", "IAT", "Number", "Magnitue", "Radius", "Covariance", "Variance", "Weight"], "EdgeIIoT": ["icmp.seq_le", "http.content_length", "http.request.method", "http.request.version", "http.response", "tcp.connection.syn", "tcp.flags", "tcp.flags.ack", "tcp.seq", "dns.qry.name.len", "mqtt.conack.flags", "mqtt.conflag.cleansess", "mqtt.conflags", "mqtt.hdrflags", "mqtt.len", "mqtt.msgtype", "mqtt.proto_len", "mqtt.protoname", "mqtt.topic_len", "mqtt.ver"]}
+MAJORITY: {"TON_IoT": 0.7943, "N_BaIoT": 0.8316, "CIC_IoT": 0.9763, "EdgeIIoT": 0.5625, "GLOBAL": 0.8423}
+BEST_LR: {"FedAvg": 0.05, "FedProx": 0.05, "Streaming": 0.005, "FedBN": 0.05, "HFL-DA": 0.05, "Local": 0.005, "Central_seq_shared": 0.005, "Central_seq_adapters": 0.01, "Central_mixed_shared": 0.01, "Central_mixed_adapters": 0.01, "Central_offline_shared": 0.01, "Central_offline_adapters": 0.005} | FedProx μ=0.001
+LR seçim tablosu (doğrulama macro-F1):
+  [strict] FedAvg                    0.001: 0.8004 | 0.005: 0.9622 | 0.01: 0.9635 | 0.05: 0.9679 | 0.1: 0.9601  → 0.05
+  [strict] FedProx                   0.001: 0.8010 | 0.005: 0.9593 | 0.01: 0.9613 | 0.05: 0.9652 | 0.1: 0.9610  → 0.05
+  [strict] Streaming                 0.001: 0.9148 | 0.005: 0.9629 | 0.01: 0.9620 | 0.05: 0.9541 | 0.1: 0.9526  → 0.005
+  [strict] FedBN                     0.001: 0.8321 | 0.005: 0.9622 | 0.01: 0.9638 | 0.05: 0.9660 | 0.1: 0.9645  → 0.05
+  [strict] HFL-DA                    0.001: 0.9150 | 0.005: 0.9652 | 0.01: 0.9653 | 0.05: 0.9688 | 0.1: 0.9644  → 0.05
+  [strict] Local                     0.001: 0.9488 | 0.005: 0.9653 | 0.01: 0.9639 | 0.05: 0.9516 | 0.1: 0.9495  → 0.005
+  [strict] Central_seq_shared        0.001: 0.9643 | 0.005: 0.9647 | 0.01: 0.9646 | 0.05: 0.9554 | 0.1: 0.8014  → 0.005
+  [strict] Central_seq_adapters      0.001: 0.9653 | 0.005: 0.9681 | 0.01: 0.9725 | 0.05: 0.9680 | 0.1: 0.9651  → 0.01
+  [strict] Central_mixed_shared      0.001: 0.9623 | 0.005: 0.9692 | 0.01: 0.9738 | 0.05: 0.9668 | 0.1: 0.9634  → 0.01
+  [strict] Central_mixed_adapters    0.001: 0.9653 | 0.005: 0.9755 | 0.01: 0.9762 | 0.05: 0.9743 | 0.1: 0.9720  → 0.01
+  [strict] Central_offline_shared    0.001: 0.9818 | 0.005: 0.9823 | 0.01: 0.9854 | 0.05: 0.9850 | 0.1: 0.9838  → 0.01
+  [strict] Central_offline_adapters  0.001: 0.9855 | 0.005: 0.9874 | 0.01: 0.9860 | 0.05: 0.9860 | 0.1: 0.9868  → 0.005
+  [strict] FedProx μ 0.001: 0.9681 | 0.01: 0.9656 | 0.1: 0.9667 | 1.0: 0.9652  → 0.001
+
+[A] ANA SONUÇLAR (mean ± std, 10 seed)
+scenario                                   acc                bacc            f1_macro                 mcc        bw_total_MiB        bw_cloud_MiB         lat_ms_mean
+FedAvg_flat                    0.9605 ± 0.0041     0.9639 ± 0.0169     0.9309 ± 0.0061     0.8678 ± 0.0114     6.4245 ± 0.0440     6.4245 ± 0.0440   166.1300 ± 5.1683
+FedAvg_hier                    0.9605 ± 0.0041     0.9639 ± 0.0169     0.9309 ± 0.0061     0.8678 ± 0.0114     8.1100 ± 0.0440     1.6855 ± 0.0000   131.3897 ± 2.8635
+FedProx_hier                   0.9604 ± 0.0041     0.9639 ± 0.0173     0.9307 ± 0.0062     0.8675 ± 0.0114     8.1100 ± 0.0440     1.6855 ± 0.0000   131.3897 ± 2.8635
+Streaming_hier                 0.9617 ± 0.0089     0.9594 ± 0.0060     0.9325 ± 0.0141     0.8689 ± 0.0255     8.1100 ± 0.0440     1.6855 ± 0.0000   131.3897 ± 2.8635
+FedBN_hier                     0.9616 ± 0.0042     0.9732 ± 0.0023     0.9337 ± 0.0065     0.8743 ± 0.0116     7.6871 ± 0.0417     1.5976 ± 0.0000   130.2928 ± 2.8546
+HFL-DA_flat                    0.9752 ± 0.0054     0.9799 ± 0.0029     0.9558 ± 0.0089     0.9143 ± 0.0165     6.4122 ± 0.0444     6.4122 ± 0.0444   166.1139 ± 5.1632
+HFL-DA_hier                    0.9752 ± 0.0054     0.9799 ± 0.0029     0.9558 ± 0.0089     0.9143 ± 0.0165     7.4238 ± 0.0444     1.0117 ± 0.0000   128.4116 ± 2.7862
+LocalOnly                      0.9593 ± 0.0072     0.9719 ± 0.0038     0.9302 ± 0.0112     0.8682 ± 0.0197     0.0000 ± 0.0000     0.0000 ± 0.0000     0.0000 ± 0.0000
+Central_seq_shared             0.9577 ± 0.0094     0.9698 ± 0.0046     0.9277 ± 0.0143     0.8636 ± 0.0246                   —                   —                   —
+Central_seq_adapters           0.9701 ± 0.0062     0.9780 ± 0.0028     0.9475 ± 0.0101     0.8992 ± 0.0181                   —                   —                   —
+Central_mixed_shared           0.9676 ± 0.0061     0.9710 ± 0.0047     0.9428 ± 0.0099     0.8895 ± 0.0180                   —                   —                   —
+Central_mixed_adapters         0.9726 ± 0.0046     0.9746 ± 0.0065     0.9511 ± 0.0076     0.9048 ± 0.0140                   —                   —                   —
+Central_offline_shared         0.9821 ± 0.0010     0.9810 ± 0.0015     0.9673 ± 0.0019     0.9355 ± 0.0036                   —                   —                   —
+Central_offline_adapters       0.9840 ± 0.0007     0.9817 ± 0.0021     0.9706 ± 0.0013     0.9418 ± 0.0024                   —                   —                   —
+
+[B] DOMAIN BAZLI ACCURACY / MACRO-F1
+FedAvg_flat               TON_IoT: acc 0.8983 ± 0.0125, F1m 0.8577 ± 0.0291 | N_BaIoT: acc 0.9937 ± 0.0016, F1m 0.9888 ± 0.0028 | CIC_IoT: acc 0.9562 ± 0.0126, F1m 0.7484 ± 0.0350 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+FedAvg_hier               TON_IoT: acc 0.8983 ± 0.0125, F1m 0.8577 ± 0.0291 | N_BaIoT: acc 0.9937 ± 0.0016, F1m 0.9888 ± 0.0028 | CIC_IoT: acc 0.9562 ± 0.0126, F1m 0.7484 ± 0.0350 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+FedProx_hier              TON_IoT: acc 0.8969 ± 0.0115, F1m 0.8561 ± 0.0282 | N_BaIoT: acc 0.9939 ± 0.0005, F1m 0.9892 ± 0.0009 | CIC_IoT: acc 0.9565 ± 0.0131, F1m 0.7500 ± 0.0342 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+Streaming_hier            TON_IoT: acc 0.9075 ± 0.0200, F1m 0.8685 ± 0.0255 | N_BaIoT: acc 0.9916 ± 0.0054, F1m 0.9854 ± 0.0091 | CIC_IoT: acc 0.9562 ± 0.0186, F1m 0.7473 ± 0.0488 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+FedBN_hier                TON_IoT: acc 0.8955 ± 0.0007, F1m 0.8625 ± 0.0008 | N_BaIoT: acc 0.9932 ± 0.0027, F1m 0.9879 ± 0.0046 | CIC_IoT: acc 0.9615 ± 0.0107, F1m 0.7684 ± 0.0369 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+HFL-DA_flat               TON_IoT: acc 0.9349 ± 0.0256, F1m 0.9101 ± 0.0317 | N_BaIoT: acc 0.9938 ± 0.0016, F1m 0.9890 ± 0.0028 | CIC_IoT: acc 0.9757 ± 0.0014, F1m 0.8214 ± 0.0075 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+HFL-DA_hier               TON_IoT: acc 0.9349 ± 0.0256, F1m 0.9101 ± 0.0317 | N_BaIoT: acc 0.9938 ± 0.0016, F1m 0.9890 ± 0.0028 | CIC_IoT: acc 0.9757 ± 0.0014, F1m 0.8214 ± 0.0075 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+LocalOnly                 TON_IoT: acc 0.8908 ± 0.0169, F1m 0.8574 ± 0.0192 | N_BaIoT: acc 0.9904 ± 0.0047, F1m 0.9832 ± 0.0079 | CIC_IoT: acc 0.9605 ± 0.0139, F1m 0.7673 ± 0.0455 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+Central_seq_shared        TON_IoT: acc 0.8881 ± 0.0167, F1m 0.8540 ± 0.0183 | N_BaIoT: acc 0.9904 ± 0.0053, F1m 0.9833 ± 0.0089 | CIC_IoT: acc 0.9588 ± 0.0180, F1m 0.7611 ± 0.0506 | EdgeIIoT: acc 0.9920 ± 0.0111, F1m 0.9919 ± 0.0114
+Central_seq_adapters      TON_IoT: acc 0.9131 ± 0.0278, F1m 0.8837 ± 0.0325 | N_BaIoT: acc 0.9918 ± 0.0049, F1m 0.9855 ± 0.0082 | CIC_IoT: acc 0.9764 ± 0.0012, F1m 0.8278 ± 0.0058 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+Central_mixed_shared      TON_IoT: acc 0.9106 ± 0.0241, F1m 0.8794 ± 0.0284 | N_BaIoT: acc 0.9926 ± 0.0024, F1m 0.9869 ± 0.0041 | CIC_IoT: acc 0.9699 ± 0.0030, F1m 0.7734 ± 0.0291 | EdgeIIoT: acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+Central_mixed_adapters    TON_IoT: acc 0.9215 ± 0.0202, F1m 0.8922 ± 0.0255 | N_BaIoT: acc 0.9924 ± 0.0042, F1m 0.9866 ± 0.0072 | CIC_IoT: acc 0.9777 ± 0.0012, F1m 0.8102 ± 0.0378 | EdgeIIoT: acc 0.9976 ± 0.0010, F1m 0.9975 ± 0.0010
+Central_offline_shared    TON_IoT: acc 0.9632 ± 0.0033, F1m 0.9454 ± 0.0048 | N_BaIoT: acc 0.9943 ± 0.0006, F1m 0.9898 ± 0.0010 | CIC_IoT: acc 0.9775 ± 0.0014, F1m 0.8252 ± 0.0098 | EdgeIIoT: acc 0.9986 ± 0.0013, F1m 0.9986 ± 0.0014
+Central_offline_adapters  TON_IoT: acc 0.9651 ± 0.0018, F1m 0.9483 ± 0.0025 | N_BaIoT: acc 0.9942 ± 0.0005, F1m 0.9897 ± 0.0008 | CIC_IoT: acc 0.9817 ± 0.0014, F1m 0.8431 ± 0.0116 | EdgeIIoT: acc 0.9991 ± 0.0014, F1m 0.9991 ± 0.0014
+
+[C] SINIF BAZLI (normal / attack)
+FedAvg_flat                normal P 0.8184 ± 0.0382 R 0.9689 ± 0.0428 | attack P 0.9941 ± 0.0079 R 0.9590 ± 0.0104
+FedAvg_hier                normal P 0.8184 ± 0.0382 R 0.9689 ± 0.0428 | attack P 0.9941 ± 0.0079 R 0.9590 ± 0.0104
+FedProx_hier               normal P 0.8180 ± 0.0394 R 0.9690 ± 0.0439 | attack P 0.9941 ± 0.0081 R 0.9588 ± 0.0107
+Streaming_hier             normal P 0.8307 ± 0.0460 R 0.9560 ± 0.0157 | attack P 0.9915 ± 0.0030 R 0.9628 ± 0.0122
+FedBN_hier                 normal P 0.8096 ± 0.0177 R 0.9901 ± 0.0010 | attack P 0.9981 ± 0.0002 R 0.9563 ± 0.0051
+HFL-DA_flat                normal P 0.8736 ± 0.0268 R 0.9867 ± 0.0028 | attack P 0.9974 ± 0.0005 R 0.9731 ± 0.0066
+HFL-DA_hier                normal P 0.8736 ± 0.0268 R 0.9867 ± 0.0028 | attack P 0.9974 ± 0.0005 R 0.9731 ± 0.0066
+LocalOnly                  normal P 0.8007 ± 0.0302 R 0.9903 ± 0.0019 | attack P 0.9981 ± 0.0004 R 0.9535 ± 0.0088
+Central_seq_shared         normal P 0.7964 ± 0.0383 R 0.9875 ± 0.0047 | attack P 0.9976 ± 0.0009 R 0.9522 ± 0.0117
+Central_seq_adapters       normal P 0.8480 ± 0.0301 R 0.9894 ± 0.0036 | attack P 0.9980 ± 0.0007 R 0.9665 ± 0.0079
+Central_mixed_shared       normal P 0.8449 ± 0.0341 R 0.9759 ± 0.0130 | attack P 0.9954 ± 0.0025 R 0.9661 ± 0.0087
+Central_mixed_adapters     normal P 0.8670 ± 0.0257 R 0.9775 ± 0.0155 | attack P 0.9957 ± 0.0029 R 0.9717 ± 0.0065
+Central_offline_shared     normal P 0.9137 ± 0.0054 R 0.9793 ± 0.0028 | attack P 0.9961 ± 0.0005 R 0.9827 ± 0.0012
+Central_offline_adapters   normal P 0.9248 ± 0.0065 R 0.9784 ± 0.0052 | attack P 0.9959 ± 0.0010 R 0.9851 ± 0.0015
+
+[D] KONTROL: aynı koşullarda topolojiler (beklenen: doğruluk metrikleri aynı) [R1]
+   FedAvg: seed bazında en büyük |acc_flat − acc_hier| = 0.000000 | dropout olayı flat 22.6 / hier 22.6 | kayıp kayıt flat 484.5 / hier 484.5
+   HFL-DA: seed bazında en büyük |acc_flat − acc_hier| = 0.000000 | dropout olayı flat 22.6 / hier 22.6 | kayıp kayıt flat 484.5 / hier 484.5
+   Merkezi modellerin SGD adım sayısı (ortalama): Central_seq_shared: 898, Central_seq_adapters: 898, Central_mixed_shared: 910, Central_mixed_adapters: 910, Central_offline_shared: 6750, Central_offline_adapters: 6750
+
+[E] İSTATİSTİK
+acc      FedAvg_hier − FedAvg_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+acc      HFL-DA_hier − HFL-DA_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+acc      HFL-DA_hier − FedAvg_hier: Δ=+1.47 puan [%95 GA +0.96, +1.98] p=0.0001 (anlamlı @α=0.0045) | TOST(±1) p=0.9664 → eşdeğerlik gösterilemedi
+acc      HFL-DA_hier − FedBN_hier: Δ=+1.36 puan [%95 GA +0.88, +1.84] p=0.0001 (anlamlı @α=0.0045) | TOST(±1) p=0.9381 → eşdeğerlik gösterilemedi
+acc      FedProx_hier − FedAvg_hier: Δ=-0.01 puan [%95 GA -0.12, +0.10] p=0.8168 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+acc      Streaming_hier − FedAvg_hier: Δ=+0.12 puan [%95 GA -0.43, +0.67] p=0.6335 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0027 → EŞDEĞER
+acc      HFL-DA_hier − LocalOnly: Δ=+1.59 puan [%95 GA +0.94, +2.23] p=0.0003 (anlamlı @α=0.0045) | TOST(±1) p=0.9656 → eşdeğerlik gösterilemedi
+acc      HFL-DA_hier − Central_mixed_adapters: Δ=+0.26 puan [%95 GA -0.25, +0.77] p=0.2828 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0050 → EŞDEĞER
+acc      FedAvg_hier − Central_mixed_shared: Δ=-0.71 puan [%95 GA -1.15, -0.26] p=0.0059 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0852 → eşdeğerlik gösterilemedi
+acc      Central_mixed_shared − Central_seq_shared: Δ=+0.99 puan [%95 GA +0.34, +1.63] p=0.0072 (anlamlı değil @α=0.0045) | TOST(±1) p=0.4819 → eşdeğerlik gösterilemedi
+acc      Central_mixed_adapters − Central_seq_adapters: Δ=+0.25 puan [%95 GA -0.12, +0.62] p=0.1616 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0006 → EŞDEĞER
+f1_macro FedAvg_hier − FedAvg_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+f1_macro HFL-DA_hier − HFL-DA_flat: Δ=+0.00 puan [%95 GA +0.00, +0.00] p=1.0000 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+f1_macro HFL-DA_hier − FedAvg_hier: Δ=+2.49 puan [%95 GA +1.66, +3.32] p=0.0001 (anlamlı @α=0.0045) | TOST(±1) p=0.9986 → eşdeğerlik gösterilemedi
+f1_macro HFL-DA_hier − FedBN_hier: Δ=+2.21 puan [%95 GA +1.42, +2.99] p=0.0001 (anlamlı @α=0.0045) | TOST(±1) p=0.9966 → eşdeğerlik gösterilemedi
+f1_macro FedProx_hier − FedAvg_hier: Δ=-0.02 puan [%95 GA -0.20, +0.16] p=0.8215 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0000 → EŞDEĞER
+f1_macro Streaming_hier − FedAvg_hier: Δ=+0.16 puan [%95 GA -0.80, +1.11] p=0.7204 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0388 → EŞDEĞER
+f1_macro HFL-DA_hier − LocalOnly: Δ=+2.56 puan [%95 GA +1.52, +3.59] p=0.0003 (anlamlı @α=0.0045) | TOST(±1) p=0.9961 → eşdeğerlik gösterilemedi
+f1_macro HFL-DA_hier − Central_mixed_adapters: Δ=+0.47 puan [%95 GA -0.40, +1.34] p=0.2525 (anlamlı değil @α=0.0045) | TOST(±1) p=0.1018 → eşdeğerlik gösterilemedi
+f1_macro FedAvg_hier − Central_mixed_shared: Δ=-1.19 puan [%95 GA -1.84, -0.53] p=0.0027 (anlamlı @α=0.0045) | TOST(±1) p=0.7330 → eşdeğerlik gösterilemedi
+f1_macro Central_mixed_shared − Central_seq_shared: Δ=+1.51 puan [%95 GA +0.52, +2.50] p=0.0073 (anlamlı değil @α=0.0045) | TOST(±1) p=0.8623 → eşdeğerlik gösterilemedi
+f1_macro Central_mixed_adapters − Central_seq_adapters: Δ=+0.36 puan [%95 GA -0.22, +0.94] p=0.1927 (anlamlı değil @α=0.0045) | TOST(±1) p=0.0167 → EŞDEĞER
+ANOVA (macro-F1, 7 FL senaryosu): F=18.893, p=0.0000
+
+####################################################################################################
+# LEAKAGE ETKİSİ: strict − base (aynı seed'ler, puan) [R3]
+####################################################################################################
+FedAvg_flat                acc base 0.9559 → strict 0.9605 (Δ +0.46 [-1.19, +2.11], p=0.5402) ; f1_macro base 0.9253 → strict 0.9309 (Δ +0.57 [-1.76, +2.89], p=0.5952)
+                           TON_IoT acc Δ -1.13 | N_BaIoT acc Δ +2.30 | CIC_IoT acc Δ -0.77 | EdgeIIoT acc Δ +2.06
+FedAvg_hier                acc base 0.9559 → strict 0.9605 (Δ +0.46 [-1.19, +2.11], p=0.5402) ; f1_macro base 0.9253 → strict 0.9309 (Δ +0.57 [-1.76, +2.89], p=0.5952)
+                           TON_IoT acc Δ -1.13 | N_BaIoT acc Δ +2.30 | CIC_IoT acc Δ -0.77 | EdgeIIoT acc Δ +2.06
+FedProx_hier               acc base 0.9619 → strict 0.9604 (Δ -0.15 [-0.60, +0.31], p=0.4882) ; f1_macro base 0.9334 → strict 0.9307 (Δ -0.27 [-0.94, +0.41], p=0.3957)
+                           TON_IoT acc Δ -1.04 | N_BaIoT acc Δ +1.05 | CIC_IoT acc Δ -0.98 | EdgeIIoT acc Δ +0.64
+Streaming_hier             acc base 0.9603 → strict 0.9617 (Δ +0.15 [-0.41, +0.71], p=0.5655) ; f1_macro base 0.9304 → strict 0.9325 (Δ +0.21 [-0.65, +1.08], p=0.5890)
+                           TON_IoT acc Δ -1.36 | N_BaIoT acc Δ +1.74 | CIC_IoT acc Δ -0.53 | EdgeIIoT acc Δ +0.18
+FedBN_hier                 acc base 0.9682 → strict 0.9616 (Δ -0.66 [-1.10, -0.22], p=0.0083) ; f1_macro base 0.9440 → strict 0.9337 (Δ -1.03 [-1.73, -0.33], p=0.0088)
+                           TON_IoT acc Δ -1.21 | N_BaIoT acc Δ +0.02 | CIC_IoT acc Δ -1.19 | EdgeIIoT acc Δ +0.16
+HFL-DA_flat                acc base 0.9686 → strict 0.9752 (Δ +0.66 [+0.22, +1.10], p=0.0081) ; f1_macro base 0.9448 → strict 0.9558 (Δ +1.10 [+0.37, +1.83], p=0.0079)
+                           TON_IoT acc Δ +2.62 | N_BaIoT acc Δ +0.06 | CIC_IoT acc Δ +0.24 | EdgeIIoT acc Δ +0.00
+HFL-DA_hier                acc base 0.9686 → strict 0.9752 (Δ +0.66 [+0.22, +1.10], p=0.0081) ; f1_macro base 0.9448 → strict 0.9558 (Δ +1.10 [+0.37, +1.83], p=0.0079)
+                           TON_IoT acc Δ +2.62 | N_BaIoT acc Δ +0.06 | CIC_IoT acc Δ +0.24 | EdgeIIoT acc Δ +0.00
+LocalOnly                  acc base 0.9621 → strict 0.9593 (Δ -0.28 [-0.89, +0.33], p=0.3311) ; f1_macro base 0.9342 → strict 0.9302 (Δ -0.40 [-1.34, +0.54], p=0.3607)
+                           TON_IoT acc Δ -1.22 | N_BaIoT acc Δ -0.23 | CIC_IoT acc Δ +0.17 | EdgeIIoT acc Δ +0.00
+Central_seq_shared         acc base 0.9625 → strict 0.9577 (Δ -0.47 [-1.11, +0.17], p=0.1285) ; f1_macro base 0.9346 → strict 0.9277 (Δ -0.69 [-1.67, +0.29], p=0.1457)
+                           TON_IoT acc Δ -1.19 | N_BaIoT acc Δ +0.46 | CIC_IoT acc Δ -1.14 | EdgeIIoT acc Δ +0.26
+Central_seq_adapters       acc base 0.9700 → strict 0.9701 (Δ +0.02 [-0.41, +0.44], p=0.9370) ; f1_macro base 0.9471 → strict 0.9475 (Δ +0.04 [-0.66, +0.74], p=0.8971)
+                           TON_IoT acc Δ +0.16 | N_BaIoT acc Δ -0.14 | CIC_IoT acc Δ +0.09 | EdgeIIoT acc Δ +0.00
+Central_mixed_shared       acc base 0.9684 → strict 0.9676 (Δ -0.07 [-0.44, +0.30], p=0.6594) ; f1_macro base 0.9436 → strict 0.9428 (Δ -0.08 [-0.69, +0.53], p=0.7714)
+                           TON_IoT acc Δ -0.20 | N_BaIoT acc Δ +0.19 | CIC_IoT acc Δ -0.33 | EdgeIIoT acc Δ +0.23
+Central_mixed_adapters     acc base 0.9749 → strict 0.9726 (Δ -0.23 [-0.51, +0.05], p=0.0933) ; f1_macro base 0.9549 → strict 0.9511 (Δ -0.38 [-0.84, +0.08], p=0.0942)
+                           TON_IoT acc Δ -1.12 | N_BaIoT acc Δ +0.02 | CIC_IoT acc Δ -0.00 | EdgeIIoT acc Δ +0.01
+Central_offline_shared     acc base 0.9838 → strict 0.9821 (Δ -0.17 [-0.23, -0.11], p=0.0001) ; f1_macro base 0.9704 → strict 0.9673 (Δ -0.30 [-0.41, -0.20], p=0.0001)
+                           TON_IoT acc Δ -0.29 | N_BaIoT acc Δ +0.01 | CIC_IoT acc Δ -0.29 | EdgeIIoT acc Δ -0.14
+Central_offline_adapters   acc base 0.9851 → strict 0.9840 (Δ -0.11 [-0.18, -0.04], p=0.0069) ; f1_macro base 0.9726 → strict 0.9706 (Δ -0.19 [-0.31, -0.07], p=0.0057)
+                           TON_IoT acc Δ -0.43 | N_BaIoT acc Δ -0.02 | CIC_IoT acc Δ -0.00 | EdgeIIoT acc Δ -0.09
+
+####################################################################################################
+# ABLATION / PENCERE / DRIFT (mod: strict)
+####################################################################################################
+[F] ABLATION (mean ± std)
+Full (HFL-DA, hier)            acc 0.9763 ± 0.0057 | F1m 0.9577 ± 0.0095 | bacc 0.9806 ± 0.0026
+No class weighting             acc 0.9834 ± 0.0025 | F1m 0.9687 ± 0.0049 | bacc 0.9686 ± 0.0096
+No hierarchy (flat)            acc 0.9763 ± 0.0057 | F1m 0.9577 ± 0.0095 | bacc 0.9806 ± 0.0026
+No adapters (=FedAvg hier)     acc 0.9627 ± 0.0025 | F1m 0.9349 ± 0.0044 | bacc 0.9695 ± 0.0059
+No client dropout              acc 0.9752 ± 0.0055 | F1m 0.9559 ± 0.0090 | bacc 0.9803 ± 0.0020
+Single-domain TON_IoT          acc 0.5831 ± 0.0059 | F1m 0.4893 ± 0.0041 | bacc 0.5455 ± 0.0108 | in-domain acc 0.9438 ± 0.0142, F1m 0.9204 ± 0.0180
+Single-domain N_BaIoT          acc 0.8996 ± 0.0011 | F1m 0.7489 ± 0.0026 | bacc 0.6950 ± 0.0021 | in-domain acc 0.9937 ± 0.0009, F1m 0.9888 ± 0.0015
+Single-domain CIC_IoT          acc 0.7228 ± 0.0299 | F1m 0.5157 ± 0.0407 | bacc 0.5220 ± 0.0482 | in-domain acc 0.9772 ± 0.0008, F1m 0.8291 ± 0.0041
+Single-domain EdgeIIoT         acc 0.3617 ± 0.0209 | F1m 0.3563 ± 0.0185 | bacc 0.5657 ± 0.0104 | in-domain acc 0.9972 ± 0.0000, F1m 0.9971 ± 0.0000
+LODO held-out TON_IoT          acc 0.8246 ± 0.0297 | F1m 0.6184 ± 0.0640 | bacc 0.6022 ± 0.0417
+LODO held-out N_BaIoT          acc 0.3830 ± 0.0204 | F1m 0.3180 ± 0.0280 | bacc 0.3189 ± 0.0506
+LODO held-out CIC_IoT          acc 0.6503 ± 0.0870 | F1m 0.4256 ± 0.0415 | bacc 0.5914 ± 0.0482
+LODO held-out EdgeIIoT         acc 0.1281 ± 0.1358 | F1m 0.1044 ± 0.1017 | bacc 0.1462 ± 0.1551
+   No class weighting           ΔF1m=+1.10 puan, p=0.1084 (Bonferroni α=0.0125)
+   No hierarchy (flat)          ΔF1m=+0.00 puan
+   No adapters (=FedAvg hier)   ΔF1m=-2.28 puan, p=0.0175 (Bonferroni α=0.0125)
+   No client dropout            ΔF1m=-0.18 puan, p=0.6719 (Bonferroni α=0.0125)
+
+[G] PENCERE BOYUTU (mean ± std)
+W=5   fixed_steps  acc 0.9676 ± 0.0065 | F1m 0.9431 ± 0.0101
+W=5   per_window   acc 0.9715 ± 0.0040 | F1m 0.9493 ± 0.0065
+W=10  fixed_steps  acc 0.9703 ± 0.0047 | F1m 0.9474 ± 0.0074
+W=10  per_window   acc 0.9699 ± 0.0035 | F1m 0.9470 ± 0.0058
+W=20  fixed_steps  acc 0.9733 ± 0.0062 | F1m 0.9526 ± 0.0103
+W=20  per_window   acc 0.9686 ± 0.0038 | F1m 0.9449 ± 0.0062
+W=30  fixed_steps  acc 0.9749 ± 0.0039 | F1m 0.9552 ± 0.0065
+W=30  per_window   acc 0.9763 ± 0.0057 | F1m 0.9577 ± 0.0095
+W=50  fixed_steps  acc 0.9771 ± 0.0026 | F1m 0.9590 ± 0.0044
+W=50  per_window   acc 0.9682 ± 0.0037 | F1m 0.9442 ± 0.0060
+
+[H] DRIFT (geciken saldırı tipinin recall'u)
+Geciktirilen tipler: {"TON_IoT": "ddos", "N_BaIoT": "gafgyt", "CIC_IoT": "Mirai-udpplain", "EdgeIIoT": "Vulnerability_scanner"}
+FedAvg     recall önce 0.6696 ± 0.0852 | sonra 0.8759 ± 0.0273 | son 0.8847 ± 0.0478 | acc 0.9570 ± 0.0052
+HFL-DA     recall önce 0.6647 ± 0.0551 | sonra 0.8953 ± 0.0159 | son 0.9395 ± 0.0311 | acc 0.9659 ± 0.0060
+Streaming  recall önce 0.7542 ± 0.1005 | sonra 0.9130 ± 0.0141 | son 0.9374 ± 0.0262 | acc 0.9620 ± 0.0103
+
+####################################################################################################
+# [R7] SIRA / FOG ATAMASI DENEYİ (mod: strict, 10 seed)
+####################################################################################################
+v4_order     sıra ['TON_IoT', 'N_BaIoT', 'CIC_IoT', 'EdgeIIoT'] | fog: TON_IoT#0+TON_IoT#1+N_BaIoT#0+N_BaIoT#1 / CIC_IoT#0+CIC_IoT#1+EdgeIIoT#0+EdgeIIoT#1
+ton_last     sıra ['EdgeIIoT', 'CIC_IoT', 'N_BaIoT', 'TON_IoT'] | fog: EdgeIIoT#0+EdgeIIoT#1+CIC_IoT#0+CIC_IoT#1 / N_BaIoT#0+N_BaIoT#1+TON_IoT#0+TON_IoT#1
+other_pairs  sıra ['CIC_IoT', 'TON_IoT', 'EdgeIIoT', 'N_BaIoT'] | fog: CIC_IoT#0+CIC_IoT#1+TON_IoT#0+TON_IoT#1 / EdgeIIoT#0+EdgeIIoT#1+N_BaIoT#0+N_BaIoT#1
+interleaved  sıra ['TON_IoT', 'N_BaIoT', 'CIC_IoT', 'EdgeIIoT'] | fog: TON_IoT#0+N_BaIoT#0+CIC_IoT#0+EdgeIIoT#0 / TON_IoT#1+N_BaIoT#1+CIC_IoT#1+EdgeIIoT#1
+scenario                                          v4_order                          ton_last                       other_pairs                       interleaved
+FedAvg_hier                  acc 0.9605 ± 0.0041 F1 0.9309     acc 0.9568 ± 0.0071 F1 0.9258     acc 0.9547 ± 0.0154 F1 0.9228     acc 0.9605 ± 0.0041 F1 0.9309
+FedBN_hier                   acc 0.9616 ± 0.0042 F1 0.9337     acc 0.9601 ± 0.0064 F1 0.9312     acc 0.9647 ± 0.0038 F1 0.9384     acc 0.9616 ± 0.0042 F1 0.9337
+HFL-DA_flat                  acc 0.9752 ± 0.0054 F1 0.9558     acc 0.9733 ± 0.0054 F1 0.9527     acc 0.9736 ± 0.0068 F1 0.9532     acc 0.9752 ± 0.0054 F1 0.9558
+HFL-DA_hier                  acc 0.9752 ± 0.0054 F1 0.9558     acc 0.9733 ± 0.0054 F1 0.9526     acc 0.9736 ± 0.0068 F1 0.9532     acc 0.9667 ± 0.0062 F1 0.9419
+Central_seq_shared           acc 0.9577 ± 0.0094 F1 0.9277     acc 0.9600 ± 0.0059 F1 0.9310     acc 0.9563 ± 0.0092 F1 0.9256     acc 0.9577 ± 0.0094 F1 0.9277
+Central_seq_adapters         acc 0.9701 ± 0.0062 F1 0.9475     acc 0.9700 ± 0.0061 F1 0.9473     acc 0.9702 ± 0.0076 F1 0.9477     acc 0.9701 ± 0.0062 F1 0.9475
+Central_mixed_shared         acc 0.9676 ± 0.0061 F1 0.9428     acc 0.9653 ± 0.0055 F1 0.9388     acc 0.9664 ± 0.0044 F1 0.9404     acc 0.9676 ± 0.0061 F1 0.9428
+Central_mixed_adapters       acc 0.9726 ± 0.0046 F1 0.9511     acc 0.9744 ± 0.0057 F1 0.9543     acc 0.9771 ± 0.0068 F1 0.9589     acc 0.9726 ± 0.0046 F1 0.9511
+Eşleştirilmiş fark (sıra − v4_order, macro-F1, puan):
+   FedAvg_hier              ton_last: Δ -0.51 [-1.06, +0.05] p=0.068 | other_pairs: Δ -0.81 [-2.22, +0.59] p=0.223 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   FedBN_hier               ton_last: Δ -0.25 [-0.92, +0.43] p=0.430 | other_pairs: Δ +0.47 [-0.02, +0.97] p=0.060 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   HFL-DA_flat              ton_last: Δ -0.31 [-0.97, +0.34] p=0.310 | other_pairs: Δ -0.26 [-1.36, +0.84] p=0.608 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   HFL-DA_hier              ton_last: Δ -0.32 [-0.97, +0.34] p=0.304 | other_pairs: Δ -0.26 [-1.36, +0.85] p=0.611 | interleaved: Δ -1.39 [-2.15, -0.63] p=0.003
+   Central_seq_shared       ton_last: Δ +0.33 [-0.36, +1.01] p=0.309 | other_pairs: Δ -0.22 [-0.59, +0.16] p=0.221 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   Central_seq_adapters     ton_last: Δ -0.02 [-0.83, +0.78] p=0.950 | other_pairs: Δ +0.02 [-0.26, +0.30] p=0.881 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   Central_mixed_shared     ton_last: Δ -0.40 [-1.10, +0.30] p=0.231 | other_pairs: Δ -0.24 [-0.65, +0.17] p=0.213 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   Central_mixed_adapters   ton_last: Δ +0.32 [-0.34, +0.97] p=0.303 | other_pairs: Δ +0.78 [+0.04, +1.52] p=0.041 | interleaved: Δ +0.00 [+0.00, +0.00] p=1.000
+   v4_order     HFL-DA: en büyük |acc_flat − acc_hier| = 0.000000
+   ton_last     HFL-DA: en büyük |acc_flat − acc_hier| = 0.000236
+   other_pairs  HFL-DA: en büyük |acc_flat − acc_hier| = 0.000118
+   interleaved  HFL-DA: en büyük |acc_flat − acc_hier| = 0.017488
+
+####################################################################################################
+# [R8] NİTELİK SIRASI SHUFFLE DENEYİ (mod: strict, 10 seed)
+####################################################################################################
+Giriş vektöründeki ilk 5 pozisyon (her sıra ve veri seti için):
+  column   TON_IoT: ['dst_port', 'proto', 'conn_state', 'src_pkts', 'src_ip_bytes'] | N_BaIoT: ['MI_dir_L5_weight', 'MI_dir_L3_weight', 'MI_dir_L1_weight', 'MI_dir_L0.1_weight', 'MI_dir_L0.01_weight'] | CIC_IoT: ['Header_Length', 'Duration', 'ack_flag_number', 'syn_count', 'urg_count'] | EdgeIIoT: ['icmp.seq_le', 'http.content_length', 'http.request.method', 'http.request.version', 'http.response']
+  fscore   TON_IoT: ['proto', 'dns_AA', 'dns_RD', 'dns_RA', 'dns_rejected'] | N_BaIoT: ['HH_L0.01_std', 'HpHp_L0.01_std', 'MI_dir_L5_weight', 'H_L5_weight', 'MI_dir_L3_weight'] | CIC_IoT: ['Duration', 'rst_count', 'Variance', 'Max', 'Std'] | EdgeIIoT: ['dns.qry.name.len', 'mqtt.protoname', 'mqtt.conack.flags', 'http.request.method', 'tcp.flags.ack']
+  random1  TON_IoT: ['http_method', 'dns_AA', 'dns_qclass', 'ssl_version', 'src_ip_bytes'] | N_BaIoT: ['MI_dir_L0.1_weight', 'MI_dir_L0.01_weight', 'HH_L0.01_std', 'HpHp_L3_std', 'H_L3_weight'] | CIC_IoT: ['Weight', 'Radius', 'urg_count', 'Duration', 'Tot size'] | EdgeIIoT: ['tcp.seq', 'mqtt.conflag.cleansess', 'tcp.flags.ack', 'mqtt.conack.flags', 'http.request.method']
+  random2  TON_IoT: ['http_trans_depth', 'dst_port', 'dns_rejected', 'ssl_cipher', 'dns_qclass'] | N_BaIoT: ['HpHp_L3_std', 'HH_L0.1_std', 'HH_L0.01_radius', 'HH_jit_L0.01_mean', 'H_L3_weight'] | CIC_IoT: ['Covariance', 'Variance', 'Magnitue', 'Std', 'ack_flag_number'] | EdgeIIoT: ['mqtt.proto_len', 'http.content_length', 'mqtt.msgtype', 'mqtt.conflag.cleansess', 'http.request.version']
+  random3  TON_IoT: ['src_pkts', 'dns_RD', 'ssl_cipher', 'dst_port', 'conn_state'] | N_BaIoT: ['MI_dir_L1_weight', 'H_L1_weight', 'HpHp_L1_std', 'HpHp_L3_std', 'HH_jit_L0.01_mean'] | CIC_IoT: ['AVG', 'Std', 'urg_count', 'Variance', 'Covariance'] | EdgeIIoT: ['mqtt.conack.flags', 'mqtt.proto_len', 'icmp.seq_le', 'mqtt.conflags', 'http.response']
+  random4  TON_IoT: ['dns_rcode', 'src_pkts', 'http_version', 'http_trans_depth', 'dst_port'] | N_BaIoT: ['HH_L0.01_radius', 'MI_dir_L1_weight', 'H_L1_weight', 'HpHp_L3_std', 'HH_L3_std'] | CIC_IoT: ['Weight', 'ack_flag_number', 'Covariance', 'Duration', 'Tot sum'] | EdgeIIoT: ['http.request.version', 'mqtt.ver', 'mqtt.conflags', 'icmp.seq_le', 'tcp.flags.ack']
+  random5  TON_IoT: ['proto', 'dns_RD', 'dst_port', 'ssl_resumed', 'dns_rcode'] | N_BaIoT: ['MI_dir_L5_weight', 'MI_dir_L1_weight', 'MI_dir_L0.1_weight', 'HH_jit_L0.01_mean', 'HH_L0.01_radius'] | CIC_IoT: ['Tot size', 'Variance', 'Radius', 'TCP', 'Std'] | EdgeIIoT: ['mqtt.proto_len', 'mqtt.protoname', 'dns.qry.name.len', 'tcp.seq', 'http.response']
+scenario                    column    fscore   random1   random2   random3   random4   random5    aralık
+FedAvg_hier                  93.09     93.39     93.06     93.18     94.45     94.81     94.65      1.75
+FedProx_hier                 93.07     93.81     93.15     93.36     94.41     94.69     94.69      1.62
+FedBN_hier                   93.37     94.12     93.92     94.30     94.13     94.61     94.96      1.59
+HFL-DA_hier                  95.58     94.97     95.16     94.97     95.25     94.88     95.21      0.69
+LocalOnly                    93.02     92.97     92.85     93.04     93.19     93.20     92.16      1.05
+Central_seq_shared           92.77     93.69     92.73     93.41     94.02     94.14     94.30      1.56
+Central_mixed_shared         94.28     94.94     93.76     94.60     95.42     95.30     95.44      1.68
+Central_mixed_adapters       95.11     95.10     95.16     95.44     95.77     95.37     95.20      0.67
+(değerler macro-F1 %, 10 seed ortalaması; aralık = en yüksek − en düşük)
+Eşleştirilmiş fark (sıra − column, macro-F1, puan):
+   FedAvg_hier              fscore: +0.29 (p=0.493) | random1: -0.03 (p=0.938) | random2: +0.09 (p=0.809) | random3: +1.36 (p=0.000) | random4: +1.71 (p=0.000) | random5: +1.55 (p=0.003)
+   FedProx_hier             fscore: +0.74 (p=0.016) | random1: +0.07 (p=0.822) | random2: +0.28 (p=0.383) | random3: +1.33 (p=0.000) | random4: +1.62 (p=0.001) | random5: +1.62 (p=0.002)
+   FedBN_hier               fscore: +0.75 (p=0.119) | random1: +0.55 (p=0.116) | random2: +0.93 (p=0.040) | random3: +0.76 (p=0.129) | random4: +1.24 (p=0.048) | random5: +1.59 (p=0.000)
+   HFL-DA_hier              fscore: -0.61 (p=0.099) | random1: -0.42 (p=0.030) | random2: -0.61 (p=0.211) | random3: -0.33 (p=0.148) | random4: -0.69 (p=0.095) | random5: -0.37 (p=0.322)
+   LocalOnly                fscore: -0.05 (p=0.879) | random1: -0.17 (p=0.642) | random2: +0.02 (p=0.920) | random3: +0.16 (p=0.564) | random4: +0.18 (p=0.531) | random5: -0.87 (p=0.356)
+   Central_seq_shared       fscore: +0.92 (p=0.091) | random1: -0.04 (p=0.921) | random2: +0.64 (p=0.207) | random3: +1.25 (p=0.009) | random4: +1.37 (p=0.014) | random5: +1.52 (p=0.002)
+   Central_mixed_shared     fscore: +0.66 (p=0.046) | random1: -0.52 (p=0.077) | random2: +0.32 (p=0.414) | random3: +1.14 (p=0.007) | random4: +1.02 (p=0.000) | random5: +1.16 (p=0.012)
+   Central_mixed_adapters   fscore: -0.01 (p=0.977) | random1: +0.05 (p=0.816) | random2: +0.33 (p=0.163) | random3: +0.66 (p=0.045) | random4: +0.26 (p=0.322) | random5: +0.09 (p=0.569)
+Accuracy (%, 10 seed ortalaması):
+   FedAvg_hier              96.05 96.17 96.03 96.07 96.86 97.07 96.95
+   FedProx_hier             96.04 96.44 96.08 96.19 96.83 96.99 96.99
+   FedBN_hier               96.16 96.63 96.53 96.75 96.64 96.93 97.15
+   HFL-DA_hier              97.52 97.15 97.27 97.16 97.33 97.11 97.29
+   LocalOnly                95.93 95.90 95.83 95.95 96.03 96.05 95.30
+   Central_seq_shared       95.77 96.35 95.82 96.18 96.59 96.65 96.74
+   Central_mixed_shared     96.76 97.16 96.47 96.95 97.44 97.38 97.44
+   Central_mixed_adapters   97.26 97.26 97.30 97.46 97.65 97.41 97.32
