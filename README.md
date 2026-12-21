@@ -53,6 +53,7 @@ Changes introduced in v7:
 - **Strict feature set (M4):** `dns.retransmit_request_in` (a frame number) and `mbtcp.unit_id` (a Modbus device address) are also removed from Edge-IIoTset.
 - **N-BaIoT attack types (M5):** the attack type keeps the sub-attack (for example `mirai.scan`), so the drift scenario withholds a single attack type, as in the other datasets. The binary label is unchanged.
 - **Learning-rate grid (M6):** 0.2 was added to the grid.
+- **Equivalence threshold (M7):** like a difference, equivalence (TOST) is accepted only below the Bonferroni-corrected threshold (before: 0.05). Only the reported decisions change; the notebook was re-run on the stored results without retraining.
 
 ## v5 revision (changes relative to v4)
 

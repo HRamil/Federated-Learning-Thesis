@@ -1349,7 +1349,7 @@ def stat_lines(MAIN):
             md, lo, hi, p, pt = paired(A, B)
             L.append(f"{metric:<8} {a} − {b}: Δ={md*100:+.2f} puan [%95 GA {lo*100:+.2f}, {hi*100:+.2f}] "
                      f"p={p:.4f} ({'anlamlı' if p < alpha_b else 'anlamlı değil'} @α={alpha_b:.4f}) | "
-                     f"TOST(±{CFG['TOST_MARGIN']*100:.0f}) p={pt:.4f} → {'EŞDEĞER' if pt < 0.05 else 'eşdeğerlik gösterilemedi'}")
+                     f"TOST(±{CFG['TOST_MARGIN']*100:.0f}) p={pt:.4f} → {'EŞDEĞER' if pt < alpha_b else 'eşdeğerlik gösterilemedi'}")   # eşdeğerlik de Bonferroni eşiğiyle
     # [K4] flat varyantların hier ile gerçekten aynı olduğu kontrol edilir; değilse uyarılır
     same = True
     for a in ['FedAvg', 'HFL-DA']:
