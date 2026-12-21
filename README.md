@@ -8,11 +8,16 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 
 ```
 v4/   code and results reported in the original article
-v5/   revised code and results (current version)
+v5/   first revision of the code and results
+v7/   revised code and results (current version)
 ```
 
 | File | Description |
 |---|---|
+| `v7/Ramil_FL_v7.ipynb` | v7 experiment pipeline as a Colab notebook, with the outputs of the run |
+| `v7/Ramil_FL_v7.py` | The same v7 code as a single Python script |
+| `v7/OZET_RAPOR_v7.txt` | Summary report printed by the v7 notebook |
+| `v7/FL_v7_Sonuc_Raporu.docx` | v7 result tables with explanations and the comparison with v5 and v6 (Turkish) |
 | `v5/Ramil_FL_v5.ipynb` | v5 experiment pipeline as a Colab notebook, with the outputs of the run |
 | `v5/Ramil_FL_v5.py` | The same v5 code as a single Python script |
 | `v5/OZET_RAPOR_v5.txt` | Summary report printed by the v5 notebook |
@@ -24,6 +29,26 @@ v5/   revised code and results (current version)
 | `v4/window.csv` | v4 window-size study, W ∈ {5, 10, 20, 30, 50} (5 seeds) |
 | `v4/drift.csv` | v4 concept-drift scenario (5 seeds) |
 | `v4/OZET_RAPOR.txt` | v4 summary report |
+
+## v7 revision (changes relative to v5)
+
+The intermediate version v6 (not stored separately) implemented the supervisor's review notes of 19 December; v7 adds further consistency checks. All results in v7 are new: the data, the duplicate handling and the strict feature set changed, so the learning rates were selected again.
+
+Changes introduced in v6:
+
+- **N-BaIoT sampling:** all 89 files of the nine devices are read, and the records are drawn at random from the whole dataset (7,062,606 records), so the class and device proportions of the sample are those of the dataset. v5 read only the first 12 files of the folder. The code stops if a device or a file is missing; the device number is not used as a feature.
+- **Duplicates removed before the split:** records that are identical in all strict columns are kept once before sampling and splitting, so no test record duplicates a training record and no test record has to be removed afterwards. In Edge-IIoTset only 3,920 of 2,219,201 records are distinct.
+- **Consistent strict feature set:** the same kinds of column are removed from every dataset (also `dst_port` in TON_IoT and `tcp.seq`, `icmp.seq_le`, `udp.port`, `http.tls_port`, `mbtcp.trans_id` in Edge-IIoTset). The code stops if a port, sequence-number, checksum or identifier column remains in the strict set.
+- **Reporting:** attack shares per dataset for the training, validation and test partitions; the ANOVA uses only the five distinct federated methods; the Bonferroni threshold of the base-vs-strict comparison is printed; a data fingerprint prevents results of a different data version from being read from the results folder.
+
+Changes introduced in v7:
+
+- **Duplicates in the model input (M1):** the model sees only the 20 selected features, so records that differ only in other columns can still have the same input. The number of test records whose 20-feature input also occurs in training is reported per dataset (strict: 98.7% in TON_IoT, 58.6% in CICIoT2023, none in N-BaIoT and Edge-IIoTset), and all metrics are also computed on the test records whose input does not occur in training (`*_novel` columns, report section [A2]).
+- **Evaluation of all clients (M2):** for local-only training and FedBN, whose two clients of a domain end with different models, the test data of each domain are classified with every client's model and the metrics are averaged.
+- **Paired statistics (M3):** because all methods use the same seeds, a repeated-measures ANOVA (seeds as blocks) and the Friedman test replace the one-way ANOVA.
+- **Strict feature set (M4):** `dns.retransmit_request_in` (a frame number) and `mbtcp.unit_id` (a Modbus device address) are also removed from Edge-IIoTset.
+- **N-BaIoT attack types (M5):** the attack type keeps the sub-attack (for example `mirai.scan`), so the drift scenario withholds a single attack type, as in the other datasets. The binary label is unchanged.
+- **Learning-rate grid (M6):** 0.2 was added to the grid.
 
 ## v5 revision (changes relative to v4)
 
@@ -42,8 +67,8 @@ v5/   revised code and results (current version)
 - Compared methods: FedAvg (edge-to-cloud and hierarchical), FedProx, a streaming (Adam) variant, FedBN, HFL-DA (hierarchical FL with one input adapter per domain, aggregated only at the fog tier), local-only and centralized training.
 - Deterministic round-based stream simulation (20 records/s per client, 2.0 s rounds, 30 rounds), 5% record-level packet loss and 10% client-level dropout.
 - Communication volume counted as the bytes actually sent on every link and direction; latency from an explicit network model (link bandwidth, delay, jitter, shared ingress capacity, retransmission).
-- Leakage control (label-related columns removed, train/test duplicates removed), 72/8/20 train/validation/test split, ANOVA-F feature selection fitted on training data only, learning rates selected on the validation set.
-- 10 seeds for the main experiments; paired t-tests, 95% confidence intervals, TOST equivalence tests.
+- Leakage control (label-related and identifier columns removed, duplicates removed before the split), 72/8/20 train/validation/test split, ANOVA-F feature selection fitted on training data only, learning rates selected on the validation set.
+- 10 seeds for the main experiments; paired t-tests with Bonferroni correction, 95% confidence intervals, TOST equivalence tests, repeated-measures ANOVA and Friedman test.
 
 ## Datasets
 
@@ -77,15 +102,15 @@ MyDrive/
 
 ## How to run
 
-1. Open `v5/Ramil_FL_v5.ipynb` in Google Colab and mount Google Drive.
-2. Run all cells. The learning rates are read from `MyDrive/fl_v5_results/` if a previous validation run exists there; otherwise they are selected again.
-3. Results are written to `MyDrive/fl_v5_final_results/`, and the summary report to `OZET_RAPOR_v5_final.txt` in the same folder. If the Colab session disconnects, run the notebook again: finished seeds are read from the CSV files and skipped.
+1. Open `v7/Ramil_FL_v7.ipynb` in Google Colab and mount Google Drive.
+2. Run all cells. The learning rates are selected on the validation set and stored in `MyDrive/fl_v7_results/`.
+3. Results are written to `MyDrive/fl_v7_results/`, and the summary report to `OZET_RAPOR_v7.txt` in the same folder. If the Colab session disconnects, run the notebook again: finished seeds are read from the CSV files and skipped. If the folder contains results produced with different data, the code stops instead of reading them.
 
-The v4 notebook (`v4/Ramil_FL_v4.ipynb`) runs the same way and writes to `MyDrive/fl_v4_results/`.
+The full v7 run takes about 1–1.5 hours on a Colab CPU. The v5 and v4 notebooks run the same way and write to `MyDrive/fl_v5_final_results/` and `MyDrive/fl_v4_results/`.
 
 Set the environment variable `FL_QUICK=1` for a short smoke test (6 rounds, 2 seeds, smaller samples).
 
-Requirements: Python 3.10+, `numpy`, `pandas`, `scikit-learn`, `scipy`, `torch` (CPU).
+Requirements: Python 3.10+, `numpy`, `pandas`, `scikit-learn`, `scipy`, `statsmodels`, `torch` (CPU).
 
 ## Citation
 
