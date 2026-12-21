@@ -9,6 +9,7 @@ Simulation code and per-seed results for a three-tier edge–fog–cloud federat
 ```
 v4/   code and results reported in the original article
 v5/   first revision of the code and results
+v6/   intermediate revision after the supervisor's review notes of 19 December
 v7/   revised code and results (current version)
 ```
 
@@ -18,6 +19,9 @@ v7/   revised code and results (current version)
 | `v7/Ramil_FL_v7.py` | The same v7 code as a single Python script |
 | `v7/OZET_RAPOR_v7.txt` | Summary report printed by the v7 notebook |
 | `v7/FL_v7_Sonuc_Raporu.docx` | v7 result tables with explanations and the comparison with v5 and v6 (Turkish) |
+| `v6/Ramil_FL_v6.ipynb` | v6 experiment pipeline as a Colab notebook, with the outputs of the run (intermediate version; the v7 report compares against it) |
+| `v6/Ramil_FL_v6.py` | The same v6 code as a single Python script |
+| `v6/OZET_RAPOR_v6.txt` | Summary report printed by the v6 notebook |
 | `v5/Ramil_FL_v5.ipynb` | v5 experiment pipeline as a Colab notebook, with the outputs of the run |
 | `v5/Ramil_FL_v5.py` | The same v5 code as a single Python script |
 | `v5/OZET_RAPOR_v5.txt` | Summary report printed by the v5 notebook |
@@ -32,7 +36,7 @@ v7/   revised code and results (current version)
 
 ## v7 revision (changes relative to v5)
 
-The intermediate version v6 (not stored separately) implemented the supervisor's review notes of 19 December; v7 adds further consistency checks. All results in v7 are new: the data, the duplicate handling and the strict feature set changed, so the learning rates were selected again.
+The intermediate version v6 (`v6/`) implemented the supervisor's review notes of 19 December; v7 adds further consistency checks. The results reported in the article come from v7. All results in v7 are new: the data, the duplicate handling and the strict feature set changed, so the learning rates were selected again.
 
 Changes introduced in v6:
 
@@ -106,7 +110,7 @@ MyDrive/
 2. Run all cells. The learning rates are selected on the validation set and stored in `MyDrive/fl_v7_results/`.
 3. Results are written to `MyDrive/fl_v7_results/`, and the summary report to `OZET_RAPOR_v7.txt` in the same folder. If the Colab session disconnects, run the notebook again: finished seeds are read from the CSV files and skipped. If the folder contains results produced with different data, the code stops instead of reading them.
 
-The full v7 run takes about 1–1.5 hours on a Colab CPU. The v5 and v4 notebooks run the same way and write to `MyDrive/fl_v5_final_results/` and `MyDrive/fl_v4_results/`.
+The full v7 run takes about 1–1.5 hours on a Colab CPU. The v6, v5 and v4 notebooks run the same way and write to `MyDrive/fl_v6_results/`, `MyDrive/fl_v5_final_results/` and `MyDrive/fl_v4_results/`.
 
 Set the environment variable `FL_QUICK=1` for a short smoke test (6 rounds, 2 seeds, smaller samples).
 
